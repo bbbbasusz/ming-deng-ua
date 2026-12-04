@@ -1,0 +1,11182 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>민동어 변환기</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;600;700&family=Noto+Serif+TC:wght@400;600;700&family=Inter:wght@400;500;600;700&family=Charis+SIL:ital,wght@0,400;0,700;1,400&family=El+Messiri:wght@400..700&family=Gentium+Plus:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet" />
+  <style>
+    @font-face {
+      font-family: "Nom Na Tong";
+      src: local("Nom Na Tong"), local("NomNaTong"), local("Nom Na Tong Light"),
+        url("https://cdn.jsdelivr.net/gh/nomfoundation/font@master/NomNaTong-Regular.ttf") format("truetype"),
+        url("https://raw.githubusercontent.com/nomfoundation/font/master/NomNaTong-Regular.ttf") format("truetype");
+      font-weight: 400;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: "Nom Na Tong";
+      src: local("Nom Na Tong"), local("NomNaTong"),
+        url("https://cdn.jsdelivr.net/gh/nomfoundation/font@master/NomNaTong-Regular.ttf") format("truetype");
+      font-weight: 500 700;
+      font-style: normal;
+      font-display: swap;
+    }
+    :root {
+      --lacquer-red: #8b1e1e;
+      --lacquer-dark: #5c1111;
+      --gold-leaf: #c59b43;
+      --gold-light: #e6c882;
+      --paper-bg: #f6f1e6;
+      --paper-card: #fcf9f2;
+      --ink-black: #231f1e;
+      --ink-muted: #685e58;
+      --celadon: #4a6b65;
+    }
+    body {
+      font-family: 'Inter', 'Noto Serif KR', 'Noto Serif TC', serif;
+      background-color: var(--paper-bg);
+      color: var(--ink-black);
+      background-image:
+        radial-gradient(rgba(139, 30, 30, 0.04) 1px, transparent 0),
+    .serif-title { font-family: 'Nom Na Tong', 'Noto Serif TC', 'Noto Serif KR', serif; }
+    .chu-nom-hanzi {
+      font-family: "Nom Na Tong", "Noto Serif TC", "Noto Serif KR", serif !important;
+      font-feature-settings: "ccmp" 1, "mark" 1, "mkmk" 1, "liga" 1;
+    }
+    .phonetic-area {
+      font-family: "El Messiri", "Gentium Plus", "Charis SIL", "Inter", "Noto Sans KR", sans-serif;
+      font-feature-settings: "ccmp" 1, "mark" 1, "mkmk" 1;
+    }
+    .input-antique-font {
+      font-family: "Nom Na Tong", serif !important;
+      font-feature-settings: "ccmp" 1, "mark" 1, "mkmk" 1, "liga" 1;
+      letter-spacing: 0.04em;
+    }
+    .fuzhou-border {
+      border: 1px solid rgba(139, 30, 30, 0.22);
+      box-shadow:
+        0 8px 24px -6px rgba(35, 31, 30, 0.08),
+        inset 0 0 0 3px var(--paper-card),
+        inset 0 0 0 4px rgba(197, 155, 67, 0.35);
+    }
+    .lacquer-header {
+      background: linear-gradient(135deg, #6e1414 0%, #8b1e1e 52%, #591010 100%);
+      position: relative;
+      overflow: hidden;
+    }
+    .lacquer-header::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      opacity: 0.12;
+      background-image: repeating-linear-gradient(45deg, #e6c882 0, #e6c882 1px, transparent 0, transparent 14px),
+        repeating-linear-gradient(-45deg, #e6c882 0, #e6c882 1px, transparent 0, transparent 14px);
+      pointer-events: none;
+    }
+    .seal-stamp {
+      border: 2px solid #b82929;
+      color: #b82929;
+      font-family: 'Noto Serif TC', serif;
+      box-shadow: inset 0 0 0 1px rgba(184, 41, 41, 0.3);
+      user-select: none;
+    }
+    .token-pill { transition: all 0.16s ease; }
+    .token-pill:hover { transform: translateY(-1px); }
+    .fixed-box {
+      height: 160px;
+      min-height: 160px;
+      max-height: 220px;
+      overflow-y: auto;
+      resize: vertical;
+    }
+    .cyrillic-multi {
+      color: #1d4ed8;
+      font-weight: 600;
+      cursor: pointer;
+      border-radius: 0.375rem;
+      padding: 0.05rem 0.22rem;
+      background-color: rgba(29, 78, 216, 0.08);
+      border-bottom: 1.5px dashed #1d4ed8;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+    .cyrillic-multi:hover, .cyrillic-multi:focus-visible {
+      background-color: rgba(29, 78, 216, 0.18);
+      outline: 2px solid rgba(29, 78, 216, 0.45);
+      outline-offset: 1px;
+    }
+    .cyrillic-overridden {
+      color: #dc2626 !important;
+      font-weight: 700;
+      cursor: pointer;
+      border-radius: 0.375rem;
+      padding: 0.05rem 0.22rem;
+      background-color: rgba(220, 38, 38, 0.09);
+      border-bottom: 1.5px solid #dc2626;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+    .cyrillic-overridden:hover, .cyrillic-overridden:focus-visible {
+      background-color: rgba(220, 38, 38, 0.18);
+      outline: 2px solid rgba(220, 38, 38, 0.45);
+      outline-offset: 1px;
+    }
+    .poly-ipa-default {
+      color: #2563eb;
+      font-weight: 600;
+      cursor: pointer;
+      border-radius: 0.375rem;
+      padding: 0.05rem 0.25rem;
+      background-color: rgba(37, 99, 235, 0.12);
+      border-bottom: 2px dotted #2563eb;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+    .poly-ipa-default:hover, .poly-ipa-default:focus-visible {
+      background-color: rgba(37, 99, 235, 0.22);
+      outline: 2px solid rgba(37, 99, 235, 0.45);
+      outline-offset: 1px;
+    }
+    .poly-ipa-changed {
+      color: #ea580c;
+      font-weight: 700;
+      cursor: pointer;
+      border-radius: 0.375rem;
+      padding: 0.05rem 0.25rem;
+      background-color: rgba(234, 88, 12, 0.14);
+      border-bottom: 2px dotted #ea580c;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+    .poly-ipa-changed:hover, .poly-ipa-changed:focus-visible {
+      background-color: rgba(234, 88, 12, 0.24);
+      outline: 2px solid rgba(234, 88, 12, 0.45);
+      outline-offset: 1px;
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: rgba(139, 30, 30, 0.05); }
+    ::-webkit-scrollbar-thumb { background: rgba(139, 30, 30, 0.25); border-radius: 9999px; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <header class="lacquer-header text-[#fcf9f2] border-b-4 border-[#c59b43] shadow-md">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-5 sm:py-6 relative z-10">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div class="flex items-center gap-4">
+          <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-xl bg-[#470c0c]/80 border border-[#e6c882]/60 flex items-center justify-center shrink-0 shadow-inner">
+            <svg viewBox="0 0 64 64" class="w-11 h-11 text-[#e6c882]" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M6 34 C14 22, 22 26, 32 14 C42 26, 50 22, 58 34" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M10 38 C17 28, 24 31, 32 21 C40 31, 47 28, 54 38" stroke-opacity="0.65" stroke-linecap="round"/>
+              <rect x="16" y="38" width="32" height="18" rx="2" />
+              <line x1="26.6" y1="38" x2="26.6" y2="56" />
+              <line x1="37.3" y1="38" x2="37.3" y2="56" />
+              <line x1="16" y1="47" x2="48" y2="47" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-2.5 flex-wrap">
+              <h1 class="serif-title text-2xl sm:text-3xl font-bold tracking-wide text-[#fffaf0]">
+                민동어 변환기
+              </h1>
+              <span class="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-[#c59b43]/25 text-[#f3dca2] border border-[#e6c882]/40">
+                閩東話變換器 Mìng-dĕ̤ng-uâ biéng-uâng-ké
+              </span>
+            </div>
+            <p class="text-xs sm:text-sm text-[#e8dcc8] mt-1">
+              한자(正體·簡體·異體) 또는 평화자 입력 → 평화자 표시 → МФА(IPA) → 키릴(Кириллица) 통합 변환
+            </p>
+          </div>
+        </div>
+        <div class="flex items-center gap-3 self-start md:self-center">
+          <div class="text-right hidden sm:block">
+            <div class="text-xs text-[#e6c882]">수록 자음 데이터</div>
+            <div id="dictCountBadge" class="text-sm font-semibold text-white">로딩 중...</div>
+          </div>
+          <div class="seal-stamp bg-[#fcf9f2] px-2.5 py-1.5 rounded-md text-xs font-bold leading-tight text-center shadow">
+            閩都<br/>雅韻
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-5 sm:py-6 space-y-5">
+
+    <!-- 컨트롤 툴바 -->
+    <section class="bg-[#fcf9f2] fuzhou-border rounded-2xl p-3.5 sm:p-4 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+        <label class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#f4ede0] border border-[#dfd2bc] cursor-pointer select-none text-xs sm:text-sm">
+          <input id="variantNormalizeToggle" type="checkbox" checked class="accent-[#8b1e1e] w-4 h-4 rounded" />
+          <span class="font-medium text-[#3b332e]">이체자·간체자 자동 인식</span>
+        </label>
+        <label class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#f4ede0] border border-[#dfd2bc] cursor-pointer select-none text-xs sm:text-sm">
+          <input id="punctConvertToggle" type="checkbox" checked class="accent-[#8b1e1e] w-4 h-4 rounded" />
+          <span class="font-medium text-[#3b332e]">전각 문장부호 변환</span>
+        </label>
+      </div>
+      <div class="flex items-center gap-2">
+        <button type="button" id="sampleBtn" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-[#4a6b65] hover:bg-[#3b5752] text-white shadow-sm transition">
+          예문 불러오기
+        </button>
+        <button type="button" id="clearAllBtn" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-[#efe7d6] hover:bg-[#e3d6be] text-[#5c1111] border border-[#d4c3a7] transition">
+          전체 지우기
+        </button>
+      </div>
+    </section>
+
+    <!-- 입력 영역 -->
+    <section class="bg-[#fcf9f2] fuzhou-border rounded-2xl p-4 sm:p-5 flex flex-col">
+      <div class="flex items-center justify-between mb-2.5 pb-2 border-b border-[#e5dac6]">
+        <div class="flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-[#8b1e1e]"></span>
+          <h2 class="serif-title font-bold text-base sm:text-lg text-[#2b2420]">
+            입력 <span class="text-xs font-normal text-[#786c64]">(한자 또는 평화자 · 혼합 가능)</span>
+          </h2>
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="text-xs text-[#786c64] font-medium">Nom Na Tong</span>
+          <span id="charCountLabel" class="text-xs text-[#786c64] font-medium">0자</span>
+          <button type="button" id="quickClearBtn" title="입력란 내용 지우기"
+            class="px-2 py-0.5 rounded-md text-xs font-medium bg-[#efe7d6] hover:bg-[#e3d6be] text-[#5c1111] border border-[#d4c3a7] transition">
+            ✕ 지우기
+          </button>
+        </div>
+      </div>
+      <textarea id="mainInput" rows="5"
+        placeholder="한자 또는 평화자를 입력하세요.&#10;예: 閩東平話字，爲學禮義之邦。 또는 bâ-ng-uâ-cê&#10;※ 이체자(爲/為, 禮/礼 등)도 자동 인식합니다."
+        class="w-full bg-[#f8f3e8] border border-[#d8c9b0] focus:border-[#8b1e1e] focus:ring-2 focus:ring-[#8b1e1e]/15 rounded-xl p-4 text-lg sm:text-xl leading-relaxed text-[#1f1a18] placeholder-[#9c8f86] outline-none resize-y transition input-antique-font"></textarea>
+      <div class="mt-3 pt-3 border-t border-[#ebe1cf]">
+        <div class="text-xs text-[#6e625a] mb-2 flex items-center justify-between">
+          <span>빠른 테스트 (클릭 시 입력란 치환):</span>
+        </div>
+        <div class="flex flex-wrap gap-1.5" id="quickChips">
+          <button type="button" class="quick-chip px-2.5 py-1 rounded-lg bg-[#f2e9d8] hover:bg-[#e7dac1] text-xs chu-nom-hanzi border border-[#d8c8ad]" data-text="閩東平話字，爲學禮義之邦。">閩東平話字，爲學禮義之邦。</button>
+          <button type="button" class="quick-chip px-2.5 py-1 rounded-lg bg-[#f2e9d8] hover:bg-[#e7dac1] text-xs chu-nom-hanzi border border-[#d8c8ad]" data-text="為学礼义，尊師重道。">為学礼义，尊師重道。</button>
+          <button type="button" class="quick-chip px-2.5 py-1 rounded-lg bg-[#f2e9d8] hover:bg-[#e7dac1] text-xs chu-nom-hanzi border border-[#d8c8ad]" data-text="春風吹雨，萬物生輝。">春風吹雨，萬物生輝。</button>
+          <button type="button" class="quick-chip px-2.5 py-1 rounded-lg bg-[#f2e9d8] hover:bg-[#e7dac1] text-xs chu-nom-hanzi border border-[#d8c8ad]" data-text="白石行舟，飲茶談心。">白石行舟，飲茶談心。</button>
+          <button type="button" class="quick-chip px-2.5 py-1 rounded-lg bg-[#f2e9d8] hover:bg-[#e7dac1] text-xs chu-nom-hanzi border border-[#d8c8ad]" data-text="bâ-ng-uâ-cê">bâ-ng-uâ-cê (평화자)</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 평화자 결과 (한자 입력 시 아래에 표시) -->
+    <section class="bg-[#fcf9f2] fuzhou-border rounded-2xl p-4 sm:p-5 flex flex-col">
+      <div class="flex items-center justify-between mb-2.5 pb-2 border-b border-[#e5dac6]">
+        <div class="flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-[#c59b43]"></span>
+          <h2 class="serif-title font-bold text-base sm:text-lg text-[#2b2420]">
+            평화자 변환 결과 <span class="text-xs font-normal text-[#786c64]">(로마자 · 다음자 클릭 선택)</span>
+          </h2>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" id="resetOverridesBtn" class="px-2.5 py-1.5 rounded-xl text-xs font-medium bg-[#f3ead8] hover:bg-[#e7d9bd] text-[#5c1111] border border-[#d6c5a8] transition" title="수동 선택한 다음자 음가를 모두 기본 대표음으로 되돌립니다">
+            음가 초기화
+          </button>
+          <button type="button" id="copyPinghuaBtn" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#8b1e1e] hover:bg-[#6e1515] text-white shadow-sm transition flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" /></svg>
+            <span>평화자 복사</span>
+          </button>
+        </div>
+      </div>
+      <div id="pinghuaOutput" class="min-h-[100px] max-h-[220px] overflow-y-auto bg-[#f8f3e8] border border-[#d8c9b0] rounded-xl p-4 leading-relaxed phonetic-area">
+        <p class="text-sm text-[#8d7f76] italic">한자를 입력하면 평화자(로마자)가 여기에 표시됩니다. 평화자만 입력해도 그대로 반영됩니다.</p>
+      </div>
+      <div id="inspectorBar" class="mt-2.5 pt-2.5 border-t border-[#ebe1cf] flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div class="flex items-center gap-3 text-[#5e534c]">
+          <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-[#1d5bbf]"></span> 다음자(클릭해 다른 음 선택)</span>
+          <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-[#d96b14]"></span> 바뀐 소리</span>
+          <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-[#4a6b65]"></span> 이체자 매핑</span>
+          <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-[#b0a499]"></span> 미수록</span>
+        </div>
+        <div id="selectedCharInfo" class="font-medium text-[#1d5bbf]"></div>
+      </div>
+    </section>
+
+    <!-- МФА + 키릴 -->
+    <section class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+      <div class="bg-[#fcf9f2] rounded-2xl border border-[#243252]/15 shadow-sm flex flex-col overflow-hidden">
+        <div class="px-4 py-2.5 bg-[#f2ebe0] border-b border-[#243252]/15 flex items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-2 min-w-0">
+            <span class="text-xs sm:text-sm font-bold text-[#1e2942]">МФА (IPA) 변환 결과</span>
+            <span id="tokenCount" class="text-xs text-[#685e58]">0 tokens</span>
+          </div>
+          <button id="copyIpaBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs sm:text-sm rounded-xl bg-[#243252] hover:bg-[#31446e] text-[#f7f2e7] font-medium transition cursor-pointer shrink-0">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" /></svg>
+            <span>복사</span>
+          </button>
+        </div>
+        <div id="ipaOutput" class="fixed-box phonetic-area w-full p-4 text-lg sm:text-xl leading-relaxed text-[#1f1a18] bg-[#f8f3e8] whitespace-pre-wrap break-words"></div>
+      </div>
+
+      <div class="bg-[#eaf4ef] rounded-2xl border-2 border-[#2f7d66]/50 shadow-sm flex flex-col overflow-hidden">
+        <div class="px-4 py-2.5 bg-[#cfe6dc] border-b border-[#2f7d66]/30 flex items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-2 min-w-0">
+            <span class="text-xs sm:text-sm font-bold text-[#1e2942]">키릴 (Кириллица)</span>
+            <span class="text-[11px] px-2 py-0.5 rounded-full bg-blue-100 text-blue-800 border border-blue-200 font-medium">파란: 다음자/복수</span>
+            <span class="text-[11px] px-2 py-0.5 rounded-full bg-orange-100 text-orange-800 border border-orange-200 font-medium">주황: 바뀐 소리</span>
+            <span class="text-[11px] px-2 py-0.5 rounded-full bg-red-100 text-red-700 border border-red-200 font-medium">빨간: 철자 치환</span>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <select id="onsetScheme" aria-label="초성 장애음 표기 방안"
+              title="방안 1: б д г з / п т к ц · 방안 2: п т к ц / пх тх кх цх"
+              class="px-2 py-1.5 text-xs rounded-xl bg-[#fcf9f2] text-[#1e2942] border border-[#2f7d66]/40 font-semibold cursor-pointer focus:outline-none">
+              <option value="1" selected>초성 방안 1 · б д г з</option>
+              <option value="2">초성 방안 2 · п т к ц + х</option>
+            </select>
+            <button id="copyCyrBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs sm:text-sm rounded-xl bg-[#243252] hover:bg-[#31446e] text-[#f7f2e7] font-medium transition cursor-pointer">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" /></svg>
+              <span>복사</span>
+            </button>
+          </div>
+        </div>
+        <div id="cyrillicInteractiveOutput" tabindex="0" role="region" aria-label="키릴 변환 결과"
+          class="fixed-box phonetic-area w-full p-4 text-lg sm:text-xl leading-relaxed text-[#12372d] bg-[#eaf4ef] whitespace-pre-wrap break-words focus:outline-none focus:ring-2 focus:ring-inset focus:ring-[#243252]/25"></div>
+        <div class="px-4 py-2 bg-[#dcefe6] border-t border-[#2f7d66]/20 flex flex-wrap items-center justify-between gap-2 text-xs text-[#2d5a4b]">
+          <span>다음자 클릭 시 전 출력란 동기화 · 철자 후보 호버/클릭/1~9</span>
+          <span id="cyrStats">0 후보</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 자전 검색 -->
+    <section class="bg-[#fcf9f2] fuzhou-border rounded-2xl p-4 sm:p-5">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[#e5dac6]">
+        <div>
+          <h3 class="serif-title font-bold text-base sm:text-lg text-[#2b2420]">민동어 자전 · 이체자 색인 검색</h3>
+          <p class="text-xs text-[#6e625a]">한자(이체자 포함) 또는 평화자 발음으로 내장 데이터를 조회합니다.</p>
+        </div>
+        <div class="relative w-full sm:w-72">
+          <input id="dictSearchInput" type="text" placeholder="한자 또는 평화자 검색..."
+            class="w-full bg-[#f8f3e8] border border-[#d6c6ac] focus:border-[#8b1e1e] rounded-xl pl-3.5 pr-9 py-2 text-sm outline-none" />
+          <span class="absolute right-3 top-2.5 text-xs text-[#8a7c73]">🔍</span>
+        </div>
+      </div>
+      <div id="dictSearchResults" class="mt-3 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 lg:grid-cols-6 gap-2.5 max-h-56 overflow-y-auto pr-1"></div>
+    </section>
+
+    <!-- 규칙 요약 -->
+    <section class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div class="bg-[#fcf9f2] rounded-2xl border border-[#243252]/15 shadow-sm p-4 space-y-2">
+        <h2 class="text-sm font-bold text-[#1e2942] flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-[#8b1e1e]"></span> 1. 한자 → 평화자</h2>
+        <ul class="text-xs text-[#494238] space-y-1 leading-relaxed">
+          <li>정체·간체·이체자 자동 정규화 및 독음 공유</li>
+          <li>다음자(다중 독음)는 파란색 클릭으로 선택</li>
+          <li>전각 문장부호 → 반각 변환 옵션</li>
+        </ul>
+      </div>
+      <div class="bg-[#fcf9f2] rounded-2xl border border-[#243252]/15 shadow-sm p-4 space-y-2">
+        <h2 class="text-sm font-bold text-[#1e2942] flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-[#2f7d66]"></span> 2. 평화자 → МФА</h2>
+        <ul class="text-xs text-[#494238] space-y-1 leading-relaxed">
+          <li>◌̲(U+0324) 우선 결합 · 성조 변환 순서 적용</li>
+          <li>성모: b→p, p→pʰ, c→ts, ch→tsʰ 등</li>
+          <li>종성: h/k → ʔ, ng → ŋ</li>
+        </ul>
+      </div>
+      <div class="bg-[#fcf9f2] rounded-2xl border border-[#243252]/15 shadow-sm p-4 space-y-2">
+        <h2 class="text-sm font-bold text-[#1e2942] flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-[#1d4ed8]"></span> 3. МФА → 키릴</h2>
+        <ul class="text-xs text-[#494238] space-y-1 leading-relaxed">
+          <li>성조 유지 · -ʔ → -к(k)/-т(h) · -ŋ → -н</li>
+          <li>초성 방안 선택 가능 · 복수 후보 호버/클릭</li>
+          <li>원문 평화자 철자 우선 (e+ng→а / e→и 등)</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <!-- 다중 독음 선택 팝오버 (평화자) -->
+  <div id="pronPopover" class="fixed z-50 hidden bg-[#fcf9f2] border-2 border-[#1d5bbf] rounded-xl shadow-2xl p-3 min-w-[215px] max-w-[285px]">
+    <div class="flex items-center justify-between border-b border-[#e6dac6] pb-1.5 mb-2">
+      <div class="flex items-center gap-1.5">
+        <span id="popoverChar" class="chu-nom-hanzi text-xl font-bold text-[#1d5bbf]">字</span>
+        <span id="popoverVariantTag" class="hidden text-[10px] px-1.5 py-0.5 rounded bg-[#4a6b65]/15 text-[#4a6b65] font-semibold">이체자 연결</span>
+      </div>
+      <button type="button" id="closePopoverBtn" class="text-xs text-[#7a6e66] hover:text-[#1d5bbf] px-1.5 py-0.5 rounded hover:bg-[#efe6d5]">✕</button>
+    </div>
+    <div id="popoverOptions" class="space-y-1 max-h-56 overflow-y-auto"></div>
+    <div class="mt-2 pt-1.5 border-t border-[#e6dac6] text-[10px] text-[#7a6e66] flex items-center justify-between">
+      <span>숫자키 <strong class="text-[#1d5bbf]">1~9</strong>로 선택</span>
+      <span>ESC 닫기</span>
+    </div>
+  </div>
+
+  <!-- 키릴 후보 팝오버 -->
+  <div id="cyrillicPopover" role="dialog" aria-label="다른 키릴 표기 선택"
+    class="fixed z-50 hidden bg-[#fbf8f2] border border-[#243252]/25 rounded-2xl shadow-xl p-2.5 min-w-[175px] max-w-[260px] text-[#1e2942]">
+    <div class="flex items-center justify-between gap-2 pb-1.5 mb-1.5 border-b border-[#243252]/10">
+      <span id="popoverSourceLabel" class="phonetic-area text-xs font-semibold text-[#5c5346] truncate"></span>
+      <button id="popoverCloseBtn" type="button" aria-label="닫기" class="text-xs px-1.5 py-0.5 rounded-lg hover:bg-[#e8dfd0] text-[#5c5346] cursor-pointer">✕</button>
+    </div>
+    <div id="popoverCandidatesList" class="flex flex-col gap-1"></div>
+  </div>
+
+  <div id="toastBox" class="fixed bottom-5 right-5 z-50 pointer-events-none opacity-0 translate-y-2 transition-all duration-200 bg-[#231f1e] text-[#fcf9f2] border border-[#c59b43] px-4 py-2.5 rounded-xl shadow-lg text-sm flex items-center gap-2">
+    <span class="text-[#e6c882]">✦</span>
+    <span id="toastMsg">클립보드에 복사되었습니다.</span>
+  </div>
+
+  <script>
+    const RAW_DATA = `
+爸		bâ
+罷		bâ, pì
+跁		bâ
+稗		bâi, pá̤
+粺		bâi
+唄		bâi
+敗		bâi
+憊		bâi
+瓣		bâing
+辦		bâing
+泡		páu, pâu
+炮		páu
+皰		pâu
+鉋		bâu
+杷		bà
+爬		bà
+琶		bà
+笆		bă
+炦		băk
+跋		băk, buăk
+鈸	발	băk, buăk
+魃		băk
+茇𦭞		băk
+拔㧞		băk, bĕk, bĭ
+棚		bàng, bùng
+評		pàng
+彭		pàng
+澎		pàng
+膨		pàng
+龐		màng, lùng
+瘢		băng
+胮		măng
+昄		bāng
+徘		bài
+俳		bài
+排		bài, bà̤
+跑		pàu
+匏		bàu
+咆		bàu
+庖		bàu
+炰		bàu
+鮑		bàu, pâu
+竝		báing
+裒		pâiu
+掊		pâiu, pēu
+阜		hâiu
+阜阝		pâiu
+棑		bà̤, bài
+牌		bà̤
+埿		nà̤
+体		tā̤
+白		bĕk
+帛	백	bĕk
+白		bĕk, băh
+朋		bèng
+鵬		bèng
+畊		gĕng
+抔		pèu
+浮		pèu, pù
+罘		pèu
+芣		pèu
+蜉		pèu
+狒		hé
+賁		bé, buŏng, hùng
+泌		bé
+苾		bé
+贔		bé
+婢		bê
+被		bê, puôi
+幣		bê
+敝		bê
+斃		bê
+備		bê
+陛		bê
+擗		pék
+躃		pék
+辟	피	pék, piáh
+嬪		béng
+並		béng
+病		bêng, bâng
+淝		pì
+肥		pì, bùi
+腓		pì
+脾		bì
+皮		pì
+疲		pì
+皮		pì, puòi
+枇		bì
+毗		bì
+琵		bì
+蚍		bì
+貔		bì
+毗毘		pì, bì
+膍		bì
+蜚		pĭ
+庳		bĭ
+裨		bĭ
+陴		bĭ
+鼙		bĭ
+痱		pī
+菲		pī, pĭ
+埤		bī
+比		bī
+比		bī, bê
+闢	벽	bĭk
+愎	퍅	bĭk
+佖		bĭk
+怭		bĭk
+駜		bĭk
+弼		bĭk
+鼻	비	bĭk
+鼻	비	bĭk, pé
+甓	벽	bĭk
+平		bìng
+泙		bìng
+苹		bìng
+枰「坪?」		bìng
+馮		bìng, hùng
+凭		bìng
+憑		bìng
+憑		bìng
+㰋		bìng
+蘋		bìng
+頻		bìng
+顰		bìng
+貧		bìng
+瓶「甁」		bìng
+缾		bìng
+萍		bìng
+臏		bĭng
+蠙		bĭng
+牝		bīng
+費		hié, bé
+吠		hiê, bôi
+避		biê
+蹩		biék
+便		biêng, bièng
+卞		biêng
+弁		biêng
+忭		biêng
+抃		biêng
+拚		biêng, pĭng, piăng
+汴		biêng
+辯		biêng
+釆	변       	biêng
+辨		biêng
+辮		biêng
+艑		biêng
+驃		piéu
+鰾		piéu
+䈂		giĕ
+緶		bièng
+箯		biĕng
+諞		piĕng
+蹁		piĕng
+扁		biēng, bēng, piĕng
+瓢		pièu
+薸		pièu
+螵		piĕu
+飄		piĕu
+剽		piēu, piĕu
+摽		piēu
+殍		piēu
+抱		bô̤
+暴		bô̤, bŭk
+懪		bô̤
+雹		pâu, pĕ̤k
+礴		báuk
+樸		páuk
+傍		bâung, bòng, pâung
+徬		bâung
+棒		bâung
+蚌		pâung
+婆		bò̤
+蔢		bò̤
+袍		bò̤
+皤		bŏ̤
+碆		pŏ̤
+鄱		bŏ̤
+泊	박       	bŏ̤h
+箔	박       	bŏ̤h
+穙	복	bŏ̤h
+舶	박       	bŏ̤h
+亳		bŏk
+薄	박	bŏk, bŏ̤h
+旁		bòng
+膀		bòng
+螃		bòng
+䠙		bòng
+庄		cŏng
+髈	방       	bōng
+賻		hó
+父		hô
+父		hô, hū
+腐		hô, bô
+輔		hô
+附		hô
+駙		hô
+鮒		hô
+菢		bô, bô̤
+婦		hô
+負		hô
+怫		hók
+複		hók
+覆	복	hók, páiu
+馥		hók
+鳳		hông
+奉		hông
+屝		hói
+翡		hói
+飯		huáng, huông
+泛		huáng
+梵		huáng
+伴		puâng
+叛		buâng
+畔		puâng
+袢		puâng
+犯		huâng
+範		huâng
+范		huâng
+伐	벌	huăk
+筏		huăk
+罰		huăk
+閥		huăk
+乏	핍	huăk
+繁		huàng
+槃		buàng
+盤		buàng, giék
+磐		buàng
+蹣		muàng
+鎜	반       	buàng
+鞶	반       	buàng
+樊		huàng
+煩		huàng
+礬		huàng
+蘩		huàng
+凡凢		huàng
+帆㠶		huàng, pùng
+拌		puăng
+磻		puăng
+蟠		huăng
+墦		huăng
+旛		huăng
+燔		huăng
+番		huăng
+繙		huăng
+膰		huăng
+蕃		huăng
+藩		huăng
+蹯		huăng
+蔀		buô
+哺		buô
+捕		buô
+步		buô
+簿		puô
+部		buô
+埠		buô
+背		buói, buôi, piăng
+旆		puói
+佩		buôi
+珮		buôi
+邶		buôi
+悖		buôi
+誖		buôi
+倍		buôi
+蓓		buôi
+匍		buò
+蒲		buò, bù
+餔		buò
+葡		buò, bù
+縛	박	buŏh
+勃「鵓」		buŏk
+孛		buŏk
+浡		buŏk
+渤		puŏk, buŏk
+餑		buŏk
+盆		buòng
+防		huòng
+魴		huòng
+方		huŏng
+坊		huŏng
+方		huŏng
+笨		buōng
+彷		huōng
+裴「裵」		puòi
+培		buòi
+陪		buòi
+扶		hù, hô
+符		hù
+芙		hù
+苻		hù
+蚨		hù
+颫		hù
+鳧鳬		hù
+烰		pù
+菩		bù
+夫		hŭ, hù
+跗		hŭ
+莩		hŭ, piēu
+枹		hŭ, pău
+桴		hŭ, pèu
+釜		hū
+佛	불	hŭk
+袝		hŭk
+僕		bŭk
+蔔	복	bŭk
+曝	폭	bŭk, puŏh
+瀑		bŭk, bô̤
+伏	복	hŭk
+復	복	hŭk
+匐		bŭk
+服	복	hŭk
+茯		hŭk
+菔		hŭk
+幞	복	bŭk
+墳		hùng, hūng
+濆		hùng
+焚		hùng
+蕡		hùng
+房		bùng
+𥭗		pùng
+篷		pùng
+蓬		pùng
+髼	봉       	pùng
+渢		hùng, huàng
+芃		pùng
+縫		pùng, bùng
+逢		hùng, pùng
+分		hŭng, hông, huŏng
+枌		hŭng
+棼		hŭng
+棻		hŭng
+氛		hŭng
+汾		hŭng
+蜂		pŭng
+憤		hūng
+鼢		hūng
+菶		pūng
+唪		pūng
+砲		páu
+矣		é
+觱		bék
+淢		hék, mĭk
+咏		êng
+泳		êng
+詠		êng
+又		êu
+佑		êu
+侑		êu
+又		êu
+右		êu
+囿		êu
+宥		êu
+祐		êu
+帷		mì
+域	역	mĭk
+棫		mĭk
+緎		mĭk
+罭		mĭk
+蜮		mĭk
+汨		mĭk, gáuk
+煜		ĭk
+嶸		ìng
+榮		ìng
+瑩		ìng
+蠑		ìng
+永		īng
+尤		iù
+疣		iù
+訧		iù
+郵		iù
+友		iū
+有		iū, ô
+曄		iék
+饁		iék
+燁𤍞		iék
+院		iêng
+炎		ièng, dàng
+鴞		hiĕu
+焉		iòng, iŏng
+哊	육	áe̤h
+暈		ông, uông, uŏng
+運		ông
+鄆	운       	ông
+韻		ông
+緯		hói
+渭		ôi
+胃		ôi
+蝟		ôi
+謂		ôi
+位		ôi
+曰		uăk
+曰		uăk, uŏk
+圜		kuàng
+芋		uô
+媛		uông
+援		uông, uòng
+瑗		uông
+旺		uông
+迋		uông
+衞		uôi
+衛		uôi
+盂		uò
+戉		uŏk
+樾		uŏk
+越	월	uŏk
+鉞	월	uŏk
+湲		uòng
+園		huòng
+垣		uòng
+洹		uòng
+爰		uòng
+猨		uòng
+猿		uòng
+袁		nguòng, uòng
+轅		uòng
+員		uòng
+王		uòng, uông
+𩵭	𩵭      	uòng
+遠		uōng, uông, huông
+薳		uōng, ūi
+往徃		uōng
+洧		uōi
+鮪		uōi
+云		ùng
+紜		ùng
+耘		ùng
+芸		ùng
+蕓		hùng
+雲		hùng
+餫		hùng
+殞		ūng
+磒		ūng
+隕		ūng
+囗		ùi
+韋		ùi
+囗		ùi
+圍		ùi
+幃		ùi
+違		ùi
+闈		ùi
+韋		ùi
+為		ùi, ôi
+爲		ùi, ôi
+偉		ūi
+煒		ūi
+瑋		ūi
+葦		ūi
+韙		ūi
+韡		ūi
+雩		ṳ̀, ê̤ṳ
+于		ṳ̆
+吁		hṳ̆
+迂		ṳ̆
+釪		ṳ̆
+羽		ṳ̄
+雨		ṳ̄
+宇		ṳ̄
+栩		hṳ̄
+瑀		ṳ̄
+禹		ṳ̄
+羽		ṳ̄
+雨		ṳ̄, ê̤ṳ
+筠		ṳ̀ng
+熊		hṳ̀ng
+雄		hṳ̀ng, gáe̤k
+潭		tàng
+台		dài
+隶		dâi
+隶		dâi
+荑		tà̤, ì
+鮧		dà̤
+鴺		tà̤
+勩		é
+異		ê
+肄		ê
+溢	일	ék
+鎰	일	ék
+躍	약	ték, iŏk
+媵		nêng
+孕		êng
+賸		sêng
+胤		êng
+琇		séu
+柚		êu, dṳ̆k
+褎		êu, sêu
+鼬		êu
+唯		mì, ūi
+壝		mì
+惟		mì
+濰		mì
+維		mì
+遺		mì, mê
+怡		ì
+詒		ì, dāi
+貽		ì
+頤		ì
+飴		ì
+匜		ì
+迆		ì
+夷		ì
+姨		ì
+洟		ì
+痍		ì
+胰		ì
+彝「彛」		ì
+姬		hĭ
+以		ī
+圯		gī, ì
+苡		ī
+役	역	ĭk, iăh
+疫		ĭk
+食	식	sĭk
+食	식	sĭk, sê̤ṳ, siăh
+熠		sĭk, ĭk
+昱		ĭk
+亦	역	ĭk
+奕		ĭk
+弈		ĭk
+懌		ĭk
+掖		ĭk
+易	역	ĭk, ê
+液		ĭk
+睪		ĭk
+繹	역	ĭk
+腋	액	ĭk
+譯		ĭk
+驛	역	ĭk, iăh
+弋		ĭk
+弋		ĭk
+杙	익	ĭk
+翌		ĭk
+翼		ĭk, sĭk
+佚		ĭk
+佾		ĭk
+逸	일	ĭk
+櫟	역	lĭk
+塋		ìng
+營		ìng
+婬		ìng
+淫		ìng
+鐔		sìng
+霪		ìng
+鱏		sìng
+贏		ìng, iàng
+楹		ìng
+瀛		ìng
+盈		ìng
+贏		ìng
+蠅		sìng
+夤		ìng
+寅		ìng
+碪		tĭng
+穎		īng
+郢		tīng
+廴		īng
+廴		īng
+引		īng
+蚓		īng
+悠		iù
+攸		iù
+斿		iù
+油		iù
+游		iù
+猷		iù
+猶		iù
+由		iù
+繇		iù, ièu
+蕕		iù
+蝣		iù
+輶		iù
+遊		iù
+鮋		iù
+酉		iū
+卣		iū
+𤍕		iū
+牖		iū
+羑		giū
+莠		iū
+誘		iū
+酉		iū
+也		iá, iâ
+夜		iâ, iê
+射		siâ, ĭk
+斜		sià
+椰		ià
+耶		ià
+邪		sià, ià
+冶		iā
+洩		siék
+楪	접	diék
+掾		ngiéng
+阽	점       	diéng
+羨		siêng
+焰		iêng
+燄		iêng
+艶		iêng
+豔		iêng
+曜		iêu
+燿		iêu
+耀		iêu
+扅		iè
+暆		siè
+栘		iè
+移		iè
+蛇		siè, ì
+謻		iè
+貤		iè
+爺		iè
+杝		chiē
+葉	엽	iĕk, niŏh
+檐		sièng, sìng
+簷		sièng, sìng
+閻		ngièng
+鹽		sièng
+演		iēng
+衍		iēng
+剡		iēng
+扊		iēng
+琰		iēng
+姚		ièu
+愮		ièu, iêu
+搖		ièu
+猺		ièu
+瑤		ièu
+窰		ièu
+謠		ièu
+軺		sièu, ièu
+颻		ièu
+遙遥		ièu
+蘨		ièu
+恌		tiĕu
+鷕		iēu
+舀		iēu
+叡		iô
+睿		iô
+㵝		iô
+裔		iô
+閱		iók
+恙		ióng
+漾		iông
+瀁		iông
+樣		iông
+籲	유	iŏh
+龠	약	iŏh
+籥	약       	iŏh
+藥	약       	iŏh
+鑰	약       	iŏh
+龠	약	iŏh
+悅	열	iŏk
+櫞		iòng
+沿		iòng
+鉛		iòng
+緣縁		iòng, iông
+埏		iòng
+延		iòng
+涎		iòng
+筵		iòng
+羊		iòng
+佯		iòng
+徉		iòng
+揚		iòng
+暘		iòng
+楊		iòng
+洋		iòng
+煬		iòng, iông
+瘍		iòng
+羊		iòng
+詳		siòng
+陽		iòng
+颺		iòng
+捐		giŏng
+鳶		iŏng
+痒		iōng, siòng
+養		iōng, iông
+癢𤻰		iōng, siông
+陶		dò̤, ièu
+鋊		gók, ṳ̆k
+說	설	suók, suói, iŏk
+囮		nguò
+喻		ê̤ṳ
+裕		ê̤ṳ
+諭		ê̤ṳ
+巳		sê̤ṳ
+蕷		ê̤ṳ
+藇		sê̤ṳ
+譽		ê̤ṳ, ṳ̀
+豫		ê̤ṳ
+預		ê̤ṳ
+粥		cé̤ṳk, ṳ̆k
+涌		é̤ṳng
+湧		é̤ṳng
+用		ê̤ṳng
+用		ê̤ṳng
+頌		sê̤ṳng
+榆「楡」		ṳ̀
+愉		ṳ̀
+楰		ṳ̀
+渝		ṳ̀
+瑜		ṳ̀
+腴		ṳ̀
+萸		ṳ̀
+蝓		ṳ̀
+覦		ṳ̀
+諛		ṳ̀
+踰		ṳ̀
+逾		ṳ̀
+予		ṳ̀, ṳ̄
+伃		ṳ̀
+余		ṳ̀
+妤		ṳ̀
+旟		ṳ̀
+歟		ṳ̀
+畬		ṳ̀, siă
+舁		ṳ̀
+蜍		dṳ̀
+輿		ṳ̀
+餘		ṳ̀
+鸒		ṳ̀
+庾		ṳ̄
+愈		ṳ̄
+窳		ṳ̄
+與与		ṳ̄, ṳ̀, ê̤ṳ
+聿		ṳ̆k
+矞		ṳ̆k
+繘	율	ṳ̆k
+聿		ṳ̆k
+遹		ṳ̆k
+霱		ṳ̆k
+驈		ṳ̆k
+鷸	휼	ṳ̆k
+毓	육	ṳ̆k
+育		ṳ̆k
+鬻		ṳ̆k
+慾		ṳ̆k
+欲		ṳ̆k, ó̤i
+浴	욕	ṳ̆k
+鵒		ṳ̆k
+勻		ṳ̀ng
+肜		ṳ̀ng
+融螎		ṳ̀ng
+傭		ṳ̀ng
+墉		ṳ̀ng
+容		ṳ̀ng
+庸		ṳ̀ng
+溶		ṳ̀ng
+蓉		ṳ̀ng
+鎔		ṳ̀ng, iòng
+鏞		ṳ̀ng
+榕		ṳ̀ng, sṳ̀ng
+熔		ṳ̀ng
+允		ṳ̄ng
+尹		ṳ̄ng
+狁		ṳ̄ng
+勇		ṳ̄ng
+恿		ṳ̄ng
+慂		ṳ̄ng
+甬		ṳ̄ng
+蛹		ṳ̄ng
+踊		ṳ̄ng
+爛		lâng
+濫		lâng
+籟		lái
+睞		lâi
+賚		lâi
+癩		lâi
+瀨		lâi
+䄤		lâi
+藾		lâi
+剌		lăk
+瘌		lăk, lák
+拉		lăk, lă
+臘	납	lăk
+臘	납	lăk
+蠟	납	lăk
+鑞	납	lăk
+粒		lăk
+擸		lăk
+躐	엽	lăk
+鬣	엽	lăk, lĕ̤k
+㘓		làng
+攔		làng
+欄		làng
+瀾		làng
+蘭		làng, nàng
+讕		làng
+躝		làng
+闌		làng
+婪		làng
+嵐		làng
+籃		làng
+藍		làng
+襤		làng
+斕		làng
+懶		lāng
+纜		lāng
+擥		lāng
+攬		lāng
+欖		lāng
+覽		lāng
+覧		lāng
+來		lài, lì
+勑		lài, ték
+崍		lài
+徠		lài
+䅘		lài
+萊		lài
+騋		lài
+劉		làu, liù
+茆		māu
+糲		lâ̤
+勵		lâ̤
+厲		lâ̤
+濿		lâ̤
+癘		lâ̤
+礪		lâ̤
+蠣		lâ̤, diê
+唳		lâ̤
+戾		lâ̤
+儷		lâ̤
+隷		lâ̤
+隸		lâ̤
+麗		lâ̤
+挌		gáik
+鎘		gáik
+漏		lâiu, láu
+陋		lâiu
+廖		lâiu
+料		lâiu, liêu, lièu
+鸝		là̤
+犂		là̤
+捩		là̤, lòi
+犁		là̤
+瓈		là̤
+藜		là̤
+驪		là̤
+黎		là̤
+澧		lā̤
+礼		lā̤
+禮		lā̤
+蠡		lā̤, liè
+醴		lā̤
+勒	늑	lĕk
+扐		lĕk
+泐		lĕk
+竻		lĕk
+肋	늑	lĕk, lĕ̤k
+艻		lĕk
+菱		lèng, lìng
+蓮		lèng
+揀		gēng
+冷		lēng
+僂		lèu, lṳ̄
+婁		lèu
+慺		lèu
+摟		lèu
+蔞		lèu, lĕu
+䝏		lèu
+嘍		lèu, liù
+樓		lèu, làu
+艛		lèu
+螻		lèu
+髏		lèu
+簍		lēu
+利		lé, lê
+吏		lê
+痢		lê
+莅		lê
+涖		lê
+凓		lék
+慄		lék
+栗「篥」	율	lék, lĭk
+溧		lék
+令		lêng, lìng, liâng
+吝		lêng
+悋		lêng
+藺		lêng
+另		lêng
+溜		léu
+餾		lêu
+梩		lì
+狸		lì
+貍		lì
+梨		lì
+棃		lì
+蜊		lì
+里		lī
+俚		lī, là
+娌		lī
+李		lī
+理		lī
+里		lī
+鯉		lī
+裏裡		lī, diē
+邐		lī
+履		lī
+躒		lĭk
+轢		lĭk
+立	입	lĭk
+立	입	lĭk
+笠	입	lĭk
+苙		lĭk
+力		lĭk
+力		lĭk
+曆		lĭk
+櫪「瀝壢」	역	lĭk
+歷		lĭk
+磿		lĭk
+礫		lĭk
+酈		lĭk
+𩆝靂		lĭk, liăh
+棱		lìng
+楞		lìng
+稜		lìng
+輘		lìng
+林		lìng
+痳		lìng
+臨		lìng
+霖		lìng
+琳「&淋?」		lìng
+跉		lìng
+凌		lìng
+淩		lìng
+綾		lìng
+陵		lìng
+鯪	능       	lìng
+嶙		lìng
+燐		lìng
+璘		lìng
+瞵		lìng
+磷		lìng, léng
+粦		lìng
+粼		lìng
+轔		lìng
+遴		lìng, lêng
+鄰		lìng
+驎		lìng
+鱗		lìng
+麟		lìng
+潾		lìng
+憐		lìng, lèng
+零		lìng
+伶		lìng
+囹		lìng
+櫺		lìng
+灵		lìng
+玲		lìng
+瓴		lìng
+羚		lìng
+翎		lìng
+聆		lìng
+苓		lìng
+蛉		lìng
+醽	영       	lìng
+鈴		lìng, lĭng
+靈		lìng
+鴒		lìng
+麢	영       	lìng
+齡		lìng
+隣		lìng
+凜		līng
+廩		līng
+懍		līng
+袊		līng
+領		līng, liāng
+榴		liù
+流		liù, làu
+瀏		liù
+𤠑		liù
+留		liù, làu
+瘤		liù
+硫		liù
+遛		liù
+騮		liù
+鶹		liù
+柳		liū
+綹		liū
+罶		liū
+㔏	역	liáh
+嶺		liāng
+裂		lié, liĕk
+罹		lié
+詈		lié
+茘荔		lié, liè
+例		liê
+離		liê, liè
+摺		ciék
+殮		liêng
+楝		liêng
+練		liêng
+鍊		liêng
+療		liêu
+嫠		liè
+氂		liè
+釐厘		liè
+漓		liè
+璃		liè, là̤
+离		liè
+籬		liè
+縭		liè
+褵		liè
+醨		liè
+黐		liè, tĭ
+冽		liĕk
+列	열	liĕk
+栵		liĕk
+烈	열	liĕk
+漣		lièng
+連		lièng
+鏈		lièng, liêng
+鰱		lièng
+廉		lièng
+簾		lièng
+鐮	염       	lièng
+嗹		lièng
+濓「濂」		lièng
+聯		lièng
+摙		liēng
+璉		liēng
+輦		liēng
+撿		giēng
+斂		liēng, liêng
+臉		liēng
+僚		lièu, liēu
+嫽		lièu
+燎		lièu
+繚		lièu, liēu
+膫		lièu
+鷯		lièu
+憀		lièu
+旒		lièu
+寮		lièu
+嘹		lièu
+撩		lièu, liêu
+瞭		lièu
+聊		lièu
+膋		lièu
+遼		lièu
+寥		lièu
+憭		liēu
+了		liēu, lāu
+哢		liông
+亮		liông
+諒		liông
+量		liông, liòng
+掠		liŏk
+畧略		liŏk
+琅		liòng
+凉		liòng
+梁		liòng
+涼		liòng
+粮		liòng
+梁		liòng
+糧		liòng
+良		liòng
+踉		liòng, lòng
+樑		liòng
+兩		liōng
+魎		liōng
+路		lô̤, duô
+邏		lô̤
+嫪		lô̤
+撈		lô̤
+澇		lô̤
+袼	각	gó̤h
+鉻		gáuk, lŏk
+犖		láuk
+論		lâung
+埌		lâung
+浪		lâung, lòng
+騾		lò̤
+儸		lò̤
+囉		lò̤, lō̤, lŏ̤
+欏		lò̤
+𤄷		lò̤
+籮		lò̤
+羅		lò̤
+蘿		lò̤
+鑼		lò̤
+勞		lò̤, lô̤
+牢		lò̤
+癆		lò̤
+醪		lò̤
+老		lō̤
+老		lō̤, lâu
+潦		lō̤
+樂		lŏk, ngŏk, ngâu
+洛		lŏk
+濼		lŏk
+烙		lŏk
+絡	낙	lŏk, lŏ̤h
+落	낙	lŏk, lŏ̤h
+酪		lŏk
+雒		lŏk
+駱		lŏk
+廊		lòng
+桹		lòng
+榔		lòng
+狼		lòng
+瑯		lòng
+稂		lòng
+筤		lòng
+莨		lòng
+躴		lòng
+郎		lòng, nòng
+鋃	낭       	lòng
+蜋		lòng
+朗		lōng
+閬		lōng
+角		gáe̤k
+角		gáe̤k, lók
+錑		ló̤i
+耒		lô̤i
+耒		lô̤i
+銇		lô̤i
+磟	육	lĕ̤k
+六	육	lĕ̤k
+螺		lòi
+罍		lòi
+鐳		lòi
+雷		lòi, lài
+纇		lŏi, lôi
+露		ló
+滷		lô, lū
+潞		lô
+璐		lô
+賂		lô
+輅		lô
+鷺		lô
+谷	곡	gók
+碌		lók
+谷	곡	gók, kiák
+䥢	융       	tông
+酹		lôi
+攂		lôi
+淚		lôi
+類		lôi
+亂		luâng, lâung
+巒		luàng
+欒		luàng
+鑾		luàng
+鸞		luàng
+卵		luāng
+臠		luāng
+孌		luāng
+攣		luāng
+捋		luók
+劣		luók
+戀		luông
+弄		luông, lâe̤ng
+瘰		luō
+蓏		luō
+蠃		luō, lòi
+裸		luō
+擄		luō, lū
+虜		luō
+錄	녹       	luŏh
+悝		huŏi, lī
+壚		lù
+櫨		lù
+瀘		lù
+爐		lù
+瓐		lù
+盧		lù
+籚		lù
+纑		lù
+艫		lù
+轤		lù, lṳ̀
+鑪		lù
+顱		lù
+鱸		lù
+廬		lù
+臚		lù
+蘆		lù
+驢		lù, lè̤
+鹵		lū
+𢲸		lū
+櫓		lū
+艣		lū
+魯		lū, lē̤
+鹵		lū
+律	율	lŭk
+繂		lŭk
+膟		lŭk
+蓼「藔?」	요	lŭk, liēu
+崙		lùng, láung
+睔		lùng
+倫		lùng
+掄		lùng
+淪		lùng
+䑳		lùng
+蜦		lùng
+輪		lùng
+嚨		lùng, lè̤ng
+曨		lùng
+朧		lùng
+櫳		lùng, lè̤ng
+瓏		lùng, lè̤ng
+礱		lùng, lè̤ng
+聾		lùng, lè̤ng
+襱		lùng
+蘢		lùng
+瀧		lùng
+豊		hŭng
+攏		lūng, lē̤ng
+竉		lūng, láe̤ng
+隴		lūng
+羸		lùi
+纍		lùi
+虆		lùi
+儡		lūi
+磊		lūi
+蕾		lūi
+累		lūi, lôi
+壘		lūi
+藟		lūi
+誄		lūi
+鸓		lūi
+縷		lé̤ṳ
+褸		lé̤ṳ, lê̤ṳ
+屢屡		lé̤ṳ
+鑢		lé̤ṳ, láe̤
+慮		lê̤ṳ
+櫚		lṳ̀
+閭		lṳ̀
+旅		lṳ̄
+膂		lṳ̄
+侶		lṳ̄
+呂		lṳ̄
+祿	녹	lṳ̆k
+鹿	녹	lṳ̆k
+摝		lṳ̆k
+漉	녹	lṳ̆k
+簏		lṳ̆k
+轆	녹	lṳ̆k
+鹿	녹	lṳ̆k, lĕ̤k
+麓	녹	lṳ̆k
+僇		lṳ̆k
+勠		lṳ̆k
+戮		lṳ̆k, lièu
+稑		lṳ̆k
+穋		lṳ̆k
+陸	육	lṳ̆k, lĕ̤k
+籙		lṳ̆k
+綠		lṳ̆k, luŏh
+菉		lṳ̆k
+醁		lṳ̆k
+騄		lṳ̆k
+癃		lṳ̀ng
+隆		lṳ̀ng
+龍		lṳ̀ng
+籠		lṳ̀ng, lè̤ng
+龍		lṳ̀ng, lèng, liék, liòng
+頼賴		lâi
+俟		sê̤ṳ
+涘		sê̤ṳ
+竢		sê̤ṳ
+鈔		chá, chău
+册「冊」	책	cháh, cháik
+䙄		chák
+刹	찰	sák
+扱		chák, ngék
+插		chák
+臿		chák
+鍤	삽	chák
+察		chák
+讖		cháng, cháing
+瘥		chă, chŏ̤
+叉		chă
+差		chă, chă̤, chĭ
+杈		chă
+岔		chă
+炒		chā
+鏟		sāng, tĕ̤, chiāng
+剗		sāng, chiāng
+釵		chăi
+抄		chău
+惻	측	cháik
+測	측	cháik
+策	책	cháik, cháh
+櫬		cháing
+襯		cháing
+參「参蔘」		sĕng, chăng
+槮		sĕng
+琤		cĕng
+棦		cĕng
+錚		cĕng
+搊		chĕu, chău
+篘		chĕu
+謅		cĕu
+畟		cék
+凈		cêng
+齔		chīng
+懺		chiĕng
+槍		chiŏng
+鎗		chiŏng
+搶		chiōng, chōng
+簉		chó̤
+𠞩		cáuk
+齪		cháuk
+剏		cháung
+創		cháung
+嵯「嵳」		chŏ̤
+擉		chŏk
+瘡		chŏng
+窓		chŏng
+愴		chōng
+夊		sŏi
+夊		sŏi
+嘬		chōi
+篡		chuáng, chuá
+初		chŭ, chĕ̤
+楚		chū
+礎		chū
+廁		cé̤ṳ
+厠		cé̤ṳ
+矗		ché̤ṳk
+芻		chṳ̆
+輜		cṳ̆
+颸		sṳ̆
+𠕋		cháik, cháh
+下		hâ
+暇		hâ
+厦		hâ, â
+骭		gáng
+瞯		káng, hàng
+旱		âng
+汗		gâng
+瀚		hâng
+翰		hâng, hàng
+釬	한       	âng, hâng
+憾		hâng
+頷		hâng
+陷		hâng
+齘		gái
+亥		hâi
+害		hâi, hăk
+獬		hâi
+邂		hâi
+械		hâi
+薤		hâi
+莧		háing, hiêng
+縣		gâing
+限		âing
+効		hâu
+效		hâu
+校		hâu, gáu
+䪗	하       	dâung
+瑕		hà
+蝦		hà
+遐		hà
+霞		hà
+鰕		hà
+胶		kă
+夏		hă
+曷		hăk
+毼		hăk
+蝎		hăk
+褐		hăk
+鶡		hăk
+合	합	hăk, gák
+盒		ăk
+嗑		hăk
+盍		hăk
+闔	합	hăk
+轄	할	hăk
+洽		hăk
+烚		kăk
+匣		ăk
+柙		ăk
+狎	압	ăk
+寒		hàng, gàng
+韓		hàng
+鼾		hàng, hâng
+函		hàng
+含		hàng, hâng
+唅		hàng
+涵		hàng
+憪		hàng
+咸		hàng
+㮀		hàng
+椷		hàng
+諴		hàng
+鹹		hàng, gèng
+嫺		hàng
+閑		hàng
+鷴鷳	한한      	hàng
+銜		hàng, gàng
+忓		găng
+邯		hăng
+憨		hăng
+酣		hăng
+魽	함       	hăng
+澣		hāng
+鯇	환       	hāng
+悍		hāng
+扞		hāng
+閈		hāng
+撼		hāng
+欿		kāng
+菡		hāng
+僩		hāng
+捍		hāng
+喊		hāng
+檻		kāng
+艦		kāng
+轞		kāng
+咳		hài
+孩		hài
+頦		hài
+諧		hài
+骸		hài
+湝		găi
+解觧		gāi, gā̤, gá̤
+駭		kāi
+崤		ngàu
+爻		ngàu
+殽		ngàu
+淆		ngàu
+爻		ngàu
+肴		ngàu
+餚		ngàu
+蟹蠏		hâ̤
+翮		gáik
+荇		háing
+杏		hâing
+倖		hâing
+幸		hâing
+厚		hâiu, gâu
+后		hâiu
+堠		hâiu
+後		hâiu, âu, â
+逅		hâiu
+候		hâiu
+鞋		à̤
+鞵		à̤
+畫		hĕk, uăh, uâ
+劃		hĕk, uă
+獲	획	hĕk, kĕk
+弘		hèng
+宏		hèng
+紘		hèng
+閎		hèng
+行		hèng
+桁		hèng, hòng, âung, àng, háung
+行		hèng, hòng, hâing, òng, giàng, hâung
+恒恆		hèng
+珩		hèng
+蘅		hèng
+衡		hèng
+訇		ĕng
+牼		kĕng
+莖		kĕng
+炯		gēng
+減		gēng
+侯		hèu
+喉		hèu, hò̤, hè̤
+猴		hèu, gàu
+瘊		hèu
+篌		hèu
+鍭		hèu
+餱		hèu
+泂		héng
+迥		héng
+脛		gêng
+踁		gêng
+黠	힐	kĭk
+頡		kĭk
+檄		kĭk
+覡		kĭk
+熒		ìng
+螢		ìng
+侀		hìng
+刑		hìng
+型		hìng
+形		hìng
+邢		hìng
+陘		hìng
+蚘		iù
+禊		kié
+惠		hiê
+慧		hiê
+蕙		hiê
+蟪		hiê
+譓		hiê
+系		hiê
+繫		hiê
+擷		giék
+絜		giék, giĕk
+纈		giék
+襭		giék
+見		giéng
+見		giéng, hiêng
+現		hiêng
+携		hiè
+畦		hiè
+兮		iè
+奚		hiè
+徯		hiè
+蹊		hiè
+鼷		hiè
+嵇		kiĕ
+穴		hiĕk
+穴		hiĕk
+峽		hiĕk
+狹		hiĕk, hĕk
+頁		hiĕk
+頁		hiĕk, hiăk
+俠		hiĕk
+勰		hiĕk
+協	협	hiĕk
+叶		hiĕk
+挾		hiĕk, gĕk, gă̤h
+玄		hièng
+懸		hièng
+泫		hièng
+炫		hièng
+玄		hièng
+眩		hièng, hìng
+衒		hièng
+𧗳		hièng
+弦		hièng
+痃		hièng
+絃		hièng
+舷		hièng
+蚿		hièng
+賢		hièng
+嫌		hièng
+鰜	겸       	giĕng
+陜		siēng
+俔		hiēng
+峴		hiēng
+晛		hiēng
+睍		hiēng
+蜆		hiēng, lièu
+繳𦅾		giēu, chiók
+姣		giēu
+芍	작	chiók
+眴		hióng
+鞙	현       	giŏng, giōng
+魺		kó̤
+賀		hô̤
+号		hô̤, hò̤
+昊		hô̤
+鎬		hô̤
+顥		hô̤
+號号		hô̤
+皓		hô̤
+鱟		háu
+鶻	골	gáuk
+涸	후	káuk
+抗		káung
+洚		gáung
+降		gáung, hòng
+恨		hâung
+項		hâung
+何		hò̤, hô̤
+河		ò̤
+荷		hò̤, hô̤
+壕		hò̤
+毫		hò̤
+濠		hò̤
+豪		hò̤
+苛		kŏ̤
+貉		hŏk, mĕk
+鶴		hŏk
+劾	핵	hŏk
+學		hŏk
+翯		hŏk
+鷽	학	hŏk
+核		hŏk
+紇		hŏk
+覈	핵	hŏk
+齕	흘	hŏk
+吭		hòng
+杭		hòng
+航		hòng
+頏		hòng
+痕		hòng
+焜		kŏng
+攩		dōng
+沆		hōng
+很		hōng, hēng
+巷		háe̤ng
+衖		háe̤ng, lâe̤ng
+惑		hĕ̤k
+或		hĕ̤k
+斛	곡	hĕ̤k
+䞦		hĕ̤k
+魟	홍       	hĕ̤ng
+港		gē̤ng
+雇		gó
+僱		gó
+互		hô
+岵		hô
+怙		hô
+戽		hô, hó
+扈		hô
+滬		hô
+祜		hô
+護		hô
+鵠	곡	gók
+棍		góng
+混		hông
+溷		hông
+慁㥵		hông
+瑰		gói
+罣		guá
+詿		guá
+話		uâ
+尳	골	nguáh
+佸		guák
+𩪲		nguák
+緩		huâng
+換换		uâng
+宦		huâng
+患		huâng
+豢		huâng
+幻		huâng
+壞		huâi
+樺		huà
+華		huà
+驊		huà
+鼃		uă
+活	활	uăk, guák
+滑	활	huăk, gŏk
+猾	활	huăk
+桓		huàng
+寰		kuàng
+環		kuàng
+鍰		huàng
+鐶		kuàng
+闤	환       	kuàng
+鬟		kuàng
+黌		huàng
+浣		uāng
+綄		uāng, huàng
+逭		guāng
+皖		uāng
+睆		uāng
+莞		uāng
+懷		huài
+槐		huài, huà
+淮		huài
+踝		guāi, guài, kuá
+禍		huô
+擴	확       	guóh
+禬		guói
+會		huôi, guói
+繪		huôi
+潰		huôi
+繢		huôi
+䜋		huôi
+闠		huôi
+匯滙		huôi
+禾		huò
+和		huò, huô, hù
+盉		huò
+禾		huò
+龢		huò
+夥		huō
+穫	확	huŏk
+鑊	확	huŏk
+擭		huŏk, hô, uâ
+濩		huŏk, hô
+黃		uòng
+凰		huòng
+徨		huòng
+惶		huòng
+湟		huòng
+潢		uòng, uōng
+煌		huòng
+獚		uòng
+璜		uòng
+皇		huòng
+篁		huòng
+簧		huòng
+蝗		huòng
+蟥		huòng
+遑		huòng
+隍		huòng
+黃		uòng
+丸		uòng
+完		uòng
+紈		uòng
+芄		uòng
+喤		huòng
+幌		huōng
+回		huòi
+徊		huòi
+洄		huòi
+茴		huòi, puòi
+迴		huòi
+乎		hù
+壺		hù
+弧		hù
+湖		hù, ù
+狐		hù
+瑚		hù
+瓠		bù, hù
+䊀		gù
+糊		gù, hù
+胡		hù
+葫		hù
+醐		hù
+餬		hù
+鶘		hù
+洿		ŭ
+酤		gŭ
+觳		bŭk
+渾		hùng
+郇	순       	sùng
+洪		hùng
+紅		hùng, è̤ng
+虹		hùng, kê̤ṳng
+訌		hùng
+鴻		hùng
+魂䰟		hùng
+哄		hūng
+汞		hūng, góng
+烘		hṳ̆ng, hĕ̤ng
+㡾		âing
+𣐻		âing
+淖		nâu
+閙		nâu
+鬧		nâu
+拏		nā
+肭朒		năk, né̤ṳk
+喃		nàng
+諵		nàng
+赧		nāng
+呶		nàu
+怓		nàu
+譊		nàu
+鐃		nàu
+詉		nàu
+撓		nău, nàu, nâu
+呢		nà̤, nì
+尼		nà̤, nék
+怩		nà̤
+嬭		nā̤
+奶		nā̤, nāi
+膩		nê
+趁趂		téng
+賃		êng
+旎		nī
+柅		nī
+匿	익	nĭk
+㥾		nĭk
+暱		nĭk
+搦		nĭk
+紉		ìng
+檸		nìng
+獰		nìng
+儜		nìng
+扭		niū
+杻		niū
+狃		niū
+紐		niū, niù
+鈕		niū
+忸		niū
+衄		niū
+恧		niū
+聶		niék
+躡		niék
+鑷		niék, giék
+粘		nièng
+黏		nièng
+碾		diēng
+輾		diēng
+釀		iông
+娘		niòng, nòng
+瓤		siŏng, nòng
+鑲		siŏng
+鬤	양       	siŏng
+掉		câu
+疒		chòng
+疒		chòng
+濃		nùng, nṳ̀ng
+穠		nùng
+襛		nùng
+醲		nùng
+諉		ūi
+絮		sé̤ṳ
+女		nṳ̄
+女		nṳ̄
+你		nṳ̄
+但		dáng
+誕		dáng
+憚		dâng
+啖		dâng
+噉		dâng
+澹		dâng
+淡		dâng
+代		dâi, dô̤i
+埭		dâi
+岱		dâi
+待		dâi
+怠		dâi
+殆		dâi
+袋		dâi, dô̤i
+迨		dâi
+靆		dâi
+黛		dâi
+大		dâi
+大		dâi, duâi, tái
+逮		dâi
+釱		dâi
+殿		dâing
+澱		dâing
+墊		dâing, diéng
+段		dâung
+薘	달	dăk
+達		dăk, dák
+遝		dăk
+蹋		dăk
+壇		dàng
+彈		dàng, dâng, àng
+檀		tàng
+壜		tàng
+曇		tàng
+燂		tàng
+覃		tàng
+譚		tàng
+醰	담       	tàng
+痰		tàng
+談		dàng
+餤	담       	dàng
+眈		dăng
+癉		dāng
+胆		dāng
+袒		tāng
+禫		tāng
+萏		lāng
+髧	담       	tāng
+檯		dài
+炱		dài
+臺		dài
+薹		dài
+擡		tăi
+苔		tăi, tì
+駘		tăi
+紿		dāi
+骰		dàu
+綈		tá̤
+娣		dâ̤
+弟		dâ̤, diê
+悌		dâ̤
+杕		dâ̤
+棣		lâ̤
+睇		dâ̤
+禘		dâ̤
+第		dâ̤
+締		dâ̤
+遞		dâ̤, dái
+蹬		dáing
+鄧		dâing
+豆		dâiu
+竇		dâiu
+荳		dâiu, dâu
+豆		dâiu, dâu
+逗		dâiu
+啼		tà̤, tiè
+嗁		tà̤
+蝭		dà̤
+蹄		dà̤
+銻		dà̤
+䨑		tà̤
+題		dà̤
+騠		dà̤
+鵜		dà̤
+特	특	dĕk
+疼		dèng
+滕		dèng
+騰		dèng
+塡		dèng, dièng, dĭng, diēng, dìng
+投		dèu, dàu
+頭		tèu, tàu
+條		dèu, tiĕu
+芀		dèu
+苕		dèu
+鰷		dèu
+地		dê
+訂		déng
+定		dêng, déng, diâng
+錠		dêng, diâng
+醍		tì
+隄		tì
+斁		ĭk, dó
+泆		ĭk
+姪	질	dĭk
+慴		sĭk
+敵		dĭk
+滌	척	dĭk
+狄	적	dĭk
+笛	적	dĭk
+籊		dĭk
+糴		dĭk, diăh
+荻	적	dĭk
+覿	적	dĭk
+迪		dĭk
+藤		dìng
+亭		dìng
+停		dìng
+庭		dìng
+渟		dìng
+蜓		dìng, diēng
+霆		dìng
+廷𢌜		dìng
+嗔		cĭng
+殄		cīng
+挺		tīng, tēng
+梃		tīng
+鋌		tīng
+艇		tīng
+爹		diă
+鬀		tié
+簟		diéng
+佃		diêng
+奠		diêng
+甸		diêng
+鈿		diêng
+電		diêng
+趒		tiéu
+跳		tiéu
+軼		diĕk
+咥		diĕk, hé
+垤	질	diĕk
+瓞		diĕk
+絰		diĕk
+耋	질	diĕk
+跌	질	diĕk, tiék, buăk
+迭	질	diĕk
+喋		diĕk
+堞		diĕk
+牒	첩	diĕk
+蝶	접	diĕk
+諜		diĕk
+蹀		diĕk
+疊疉		diĕk, tăk
+田		dièng
+滇		dièng
+田		dièng, chèng
+畋		dièng
+磌		dièng
+闐	전       	dièng
+恬		tièng
+湉		tièng
+譫		ciĕng
+甜甛		diĕng
+迢		sièu
+髫		sièu
+佻		tiĕu
+挑		tiĕu, tièu
+蜩		diĕu
+銳		iô
+潒		chiông
+嶞		dô̤
+惰		dô̤
+導		dô̤
+悼		dô̤
+盜		dô̤
+稻		dô̤
+蹈		dô̤
+道		dô̤, dò̤
+脰		dâu
+遁		dâung
+遯		dâung
+宕		dâung
+盪		dâung, táung
+碭		dâung
+蕩		dâung
+逿		dâung
+佗		dò̤, tă
+柁		dò̤, duâi
+沱		dò̤
+紽		dò̤
+舵		dò̤, duâi
+跎		dò̤
+酡		dò̤
+陀		dò̤
+䭾		dò̤
+駝		dò̤
+鮀		dò̤
+鼉		ngò̤
+匋		dò̤
+掏		dò̤
+濤		dò̤
+綯		dò̤
+翿		dò̤
+萄		dò̤
+裪		dò̤
+逃		dò̤
+鞉		dò̤
+騊		dò̤
+鼗		dò̤
+突	돌	dŏk
+踱		dŏk
+鐸		dŏk
+凸		dŏk, tū
+𥤮		dŏk
+臀		dòng
+豘		dòng, tòng
+豚		dòng
+傏		dòng
+唐		dòng
+堂		dòng
+塘		dòng
+搪		dòng
+棠		dòng
+煻		dòng
+糖		tòng
+螗		dòng
+螳		dòng
+餹		dòng, tòng
+腯		dōng
+銅		dè̤ng
+佟		dĕ̤ng
+隤		dòi
+魋		dòi, tùi
+頽頺		dòi
+菟		tó, dù
+度		dô, dŏk
+杜		dô
+渡		dô
+肚		dô, dū
+鍍		dô
+囤		dóng
+鈍		bông, dŏng, dông
+鼕	동       	dông, dùng
+動		dông, dâe̤ng
+慟		dông
+挏		dông
+洞		dông, dùng, dâe̤ng
+胴		dông
+衕		dông, lâe̤ng
+炖		dông
+憝		dói
+墮		dôi, dô̤
+隊		dôi, sôi
+脫脱		tuák, táung
+斷		duáng, duăng, dōng
+毈		tuáng
+奪	탈	duăk, dŏk
+團		tuàng
+慱		tuàng
+漙		tuàng
+屠		duò
+垛垜		duō
+圖		dù
+塗		dù
+徒		dù
+梌		dù
+涂		dù
+瘏		dù
+荼		dù
+途		dù
+酴		dù
+駼		dù
+鵌		dù
+土		tū
+土		tū, tù
+毒	독	dŭk
+匵		dŭk
+櫝	독	dŭk
+殰		dŭk
+瀆	독	dŭk
+犢		dŭk
+獨		dŭk
+讀	독	tŭk, tĕ̤k, dâiu
+讟		dŭk
+韣		dŭk
+髑	촉	dŭk
+黷	독	dŭk
+纛	독	dŭk
+彤		dùng
+僮		dùng, dè̤ng
+同		dùng, dè̤ng
+峒		dùng
+曈		dùng
+桐		dùng, tŭng
+橦		dùng
+潼		dùng
+瞳		dùng
+穜		dùng
+童		dùng
+筒		dùng, dè̤ng
+筩		dùng
+罿		dùng, chṳ̆ng
+敦		dŭng
+啍		dŭng
+燉		dŭng
+飩		dŭng
+侗		tŭng
+恫		tŭng, tông
+桶		tūng, tē̤ng
+窬		ṳ̀
+揄		ṳ̀
+畇		ṳ̀ng
+燙		táung, tâung
+咋		cá
+乍		cá, câ
+棧		câng
+虥		câng
+輚		câng
+鏨		câng
+𨬖		câng
+寨		câi
+柴		chà
+㾹		chà
+楂		că
+槎		că
+欃		càng
+毚		càng
+讒		càng
+饞		càng
+僝		càng, ciēng
+孱		càng
+潺		càng
+儳		càng
+巉		càng
+攙		càng
+豺		cài, chài
+巢		càu
+轈		càu
+崱		cáik
+賾		cáik
+驟		câiu
+儕		că̤
+崢		cĕng
+愁		chèu
+鯫		cĕu
+柿		kê
+泎		ciák
+岑		kièng
+涔		kièng
+帘		lièng
+汋		chiók
+捔		gáuk
+狀		câung
+床		chòng
+牀		chòng
+傖		chŏng
+助		cô, câe̤
+僎		cuâng
+撰		cuâng, sōng
+饌		cuâng
+雛		cù
+齟		cū, kă̤
+鷟		cŭk
+崇		cùng
+士		sê̤ṳ
+事		sê̤ṳ
+仕		sê̤ṳ
+士		sê̤ṳ
+浞		ché̤ṳk
+篧		ché̤ṳk
+鉏		tṳ̀
+鋤		tṳ̀
+鶵		chṳ̆
+僤		dâng
+單		dăng, siêng
+媞		dà̤
+十	십	sĕk
+十	십	sĕk
+侍		sê
+市		chê
+恃		sê
+氏		sê
+是		sê
+氏		sê
+諟		sê
+眎		sê
+視		sê
+甚		sêng
+盛		sêng, sìng
+愼慎		sêng
+腎		sêng, lêng
+受		sêu
+壽		sêu
+授		sêu
+綬		sêu
+塒		sì
+時		sì
+蒔		sì, sê
+鰣		sì
+堤		tì
+提		tì
+禔		tì
+什		sĭk, sĕk, căk
+拾		sĭk, sĕk, kák
+石	석	sĭk
+石	석	sĭk, siŏh
+碩		sĭk
+鼫		sĭk
+寔		sĭk
+殖	식	sĭk
+湜		sĭk
+城		sìng, siàng
+成		sìng, siàng, chiàng
+晟		sìng
+誠		sìng
+郕	성       	sìng
+丞		sìng
+承		sìng
+臣		sìng
+辰		sìng
+宸		sìng
+晨		sìng
+臣		sìng
+辰		sìng
+忱		tĭng
+煁		tĭng
+訦		tĭng
+諶		tĭng
+蜃		sīng, sêng
+售		siù
+酬酧		siù
+社		siâ
+墅		iā
+野		iā
+豉		siê
+噬		siê
+筮		siê
+誓		siê
+逝		siê
+嗜		siê, iê, siêu
+折	절	ciék, siĕk
+墡		siêng
+擅		siêng
+繕		siêng
+膳		siêng
+饍		siêng
+贍		siêng
+劭		siêu
+召		diêu, siêu
+紹		siêu
+邵		siêu
+匙		siè
+儃		sièng
+澶		sièng
+嬋		sièng
+禪		sièng, siêng
+蟬		sièng
+蟾		sièng
+善		siĕng
+韶		sièu
+勺	작	chiók
+妁		chiók
+尚「尙」		siông
+上		siông, siōng
+償		siòng
+常		siòng
+徜		siòng
+甞		siòng
+裳		siòng
+嘗⿳龸口㫖		siòng
+睡		sói
+瑞		sôi
+踹		tuáng
+茱		cuŏ
+遄		suòng
+淳		sùng
+純		sùng, dòng, sèu
+蒓		sùng
+蓴		sùng
+醇		sùng
+鶉		sùng
+焞		dŭng
+垂		sùi
+陲		sùi
+誰		sùi
+樹		sê̤ṳ
+豎		sê̤ṳ
+𣗳𡬾		sê̤ṳ
+淑	숙	sé̤ṳk
+殳		sṳ̀
+殊		sṳ̀
+殳		sṳ̀
+薯		sṳ̀
+洙		tṳ̆
+銖		tṳ̆
+曙		sṳ̄
+署		sṳ̄
+塾		sṳ̆k
+孰	숙	sṳ̆k
+熟	숙	sṳ̆k
+属		sṳ̆k
+屬	속	sṳ̆k
+蜀		sṳ̆k
+慵		ṳ̀ng
+瘇		cṳ̄ng
+垻		bá
+灞		bá
+霸		bá
+靶		bá, bā
+壩		bá
+哵		bák
+拜		bái
+捌		báik
+八	팔	báik
+八	팔	báik
+豹		báu
+扒		bà
+吧		bă
+巴		bă
+芭		bă
+鈀		bă, bà
+把		bā
+般		băng, buăng
+頒		băng, păng
+扳		păng
+斑		băng
+斒		băng
+班		băng
+螌		băng
+邦		băng
+坂		bāng
+板「阪」		bāng, bēng
+版		bāng
+誹		bài, bà̤, bāi
+捭		bāi
+擺		bāi
+胞		bàu
+苞		bàu
+勹		bău
+勹		bău
+包		bău
+飽		bāu, bā
+襬		nâi
+偪		páik
+逼		páik, páe̤k, bék
+柏		báik, báh
+栢		báik, báh
+伯		báik, báh
+百	백	báik, báh
+迫	박	páik, páe̤k, bék
+崩		bĕng, bŭng
+繃		bĕng
+繃		bĕng
+紑		pèu
+缶		pēu
+缶		pēu
+否		pēu, pī
+沸		bé, hók
+疿		bé, bói
+痺痹		bé
+潷		bé
+蔽		bé
+庇		bé, bī
+畀畁		bé
+毖		bé
+祕		bé
+閟		bé
+嬖		pé
+秘		bé
+詖		bê
+貱		bê
+狴		bê
+箅		bê
+碧		pék
+璧	벽	pék
+襞		pék
+必	필	bék
+畢		bék
+篳		bék
+蓽		bék
+蹕		bék
+韠		bék
+筆	필	bék
+鉍		bék
+擘		pék, báh
+壁		pék, biáh
+薜		pék
+柄		béng, báng
+并		béng
+摒		béng
+儐		béng
+擯		béng
+鬢		béng
+併		béng, biáng, pĭng
+併		béng, biáng, pĭng
+幷		béng
+羆		pì
+非		hĭ
+飛		hĭ
+扉		pĭ
+緋		pĭ
+非		hĭ
+飛		hĭ
+騑		pĭ
+俾		bĭ
+卑		bĭ
+碑		bĭ
+悲		pĭ
+匪		pī, hŭng
+棐		pī
+榧		pī
+篚		pī
+彼		bī
+匕		bī
+匕		bī
+妣		bī
+痞		pī
+鄙		pī
+屛「屏」		bìng
+兵		bĭng
+冫		bĭng
+冫		bĭng
+冰		bĭng
+掤		bĭng
+賓賔「繽檳」		bĭng
+濱		bĭng
+鑌		bĭng
+彬		bĭng
+斌		bĭng
+豳		bĭng
+邠		bĭng
+稟		bīng, līng
+丙		bīng
+怲		bīng
+炳		bīng
+秉		bīng
+邴		bīng
+餅	병       	bīng, biāng
+鞞	비       	bīng
+廢		hié
+芾		hié, hók
+臂		bié
+轡		bié
+閉		biê
+鷩		biék
+鼈		biék
+鱉		biék
+變		biéng
+徧		piéng
+遍		piéng
+鎞		biĕ
+鞭		biĕng
+鯿鯾	편편      	biĕng
+籩		biĕng
+編		piĕng
+邊		biĕng, bĕng
+褊		biēng
+窆		biēng
+貶		biēng
+匾		biēng, bēng
+惼		biēng
+蝙		biēng
+髟		biĕu
+幖		biĕu
+標		biĕu
+猋		biĕu
+髟		biĕu
+儦		biĕu
+臕		biĕu
+鑣		biĕu
+彪		biĕu
+瀌		biĕu
+表		biēu
+裱		biēu
+杓	표	chiók, biĕu
+播		bó̤, buó
+簸		bó̤, buái
+報		bó̤
+趵		báu, báuk
+博	박	báuk
+㗘		páuk
+鎛		báuk
+髆		báuk
+搏	박	báuk
+襮		báuk
+駁		báuk, páuk
+駮	박	báuk
+謗		báung
+波		pŏ̤
+褒		bŏ̤
+襃		bŏ̤
+陂		pŏ̤
+跛		pō̤, piāng, bāi, piā
+保		bō̤
+堡		bō̤
+寶「寳」		bō̤
+葆		bō̤
+褓		bō̤, bô̤
+鴇		bō̤
+幫		bŏng
+梆		bŏng, pŏk
+搒		bōng
+榜		bōng, pàng
+北	북	báe̤k
+付		hó
+傅		hó
+賦		hó
+富		hó, bó
+俯		hô
+袚		hók
+茀		hók
+不	불	bók
+弗		hók
+紼		hók
+紱		hók
+綍		hók
+黻		hók
+卜		bók
+卜		bók, báuk
+輻	복	hók
+腹		hók, bók
+葍		hók
+蝠		hók
+幅		hók
+楅		hók
+畚		bóng, buōng
+奮		hóng
+糞		hóng, bóng
+諷		hóng
+俸		hóng
+份		hông
+鉢	발	buák
+癶		buák
+撥		buák
+癶		buák
+襏		buák
+發	발	huák
+髮	발	huák, huók
+法	법	huák
+灋		huák
+半		buáng
+販		huáng
+絆		buâng
+籓		huăng
+轓		huăng
+反		huāng
+返		huāng
+佈		buó
+布		buó
+抪		buó
+放		huóng, bóng, huáng
+輩		buói
+貝		buói
+沛		puói
+貝		buói
+鋇		buói
+狽		buôi
+莆		buò
+逋		buò
+溥		puō
+圃		puō
+補		buō, puō
+譜		puō
+奔		buŏng
+匚		huŏng
+匚		huŏng
+枋		huŏng, hŭng
+祊		huŏng
+本		buōng
+倣		huōng
+昉		huōng
+舫		huōng
+杯		buŏi
+桮		buŏi
+盃		buŏi
+鈇		hù
+柎		hŭ
+玞		hŭ
+膚		hŭ
+趺		hŭ
+俯		hū
+府		hū
+斧		hū, buō
+甫		hū
+簠		hū
+脯		hū
+腑		hū
+黼		hū
+濮		bŭk
+蹼		bŭk
+爆		bŭk, báuk
+餴	분       	hŭng
+饙		hŭng
+風		hŭng
+楓		hŭng
+風		hŭng
+封		hŭng
+葑		hŭng
+僨		hūng
+粉		hūng
+琫		pūng
+剝		báuk, buóh
+咬		gâ, ngāu, gău, ngēu
+遏		ák
+喝		hák
+嗄		hák, hâ
+軋		ák
+壓	압	ák, dáh
+押		ák
+鴨	압	ák
+按		áng
+案桉		áng
+暗		áng
+晏		áng
+愛		ái, tiáng
+曖		ái
+隘		ngái, ái
+䁆		káik
+丫		ă
+鴉		ă
+鵶		ă
+亞		ā
+啞		ā
+婭		ā
+瘂		ā
+錏		ā
+暍		hăk
+安		ăng, ĕng
+庵		ăng
+盦		ăng
+菴		ăng
+諳		ăng
+䳺		ăng
+腌		ăng, iĕng
+𤟟		ngăng
+揞		āng
+闇		āng
+黯		āng
+哀		ăi
+埃		ăi
+欸		ăi, ái
+唉		ăi, ài, ôi
+靄		āi
+餲		āi
+藹		āi
+凹		ău, náh, ná̤h
+拗		āu, áu
+靉		ái
+厄		áik
+戹		áik
+㧖		áik
+挨		ă̤
+矮		ā̤
+躷		ā̤
+嬰		ĕng
+嚶		ĕng
+櫻		ĕng
+鶯「鸎」		ĕng
+鸚		ĕng
+歐		ĕu
+甌		ĕu
+謳		ĕu
+鷗		ĕu
+剾		lēu
+嘔		ēu, āu
+毆		ēu
+漚		ēu, áiu
+噫		é
+意		é
+扆		é
+億		é
+憶		é
+檍		é
+臆		é
+薏		é
+瘞		é
+懿		hé
+挹	읍	ék
+揖		ék, ák
+唈		ék
+悒		ék
+浥	읍	ék
+邑	읍	ék
+邑阝		ék
+嗌		ék
+益	익	ék
+抑	억	ék
+一		ék
+一		ék, siŏh
+壹	일	ék
+乙		ék
+乙		ék
+鳦		ék
+撎		ék
+蔭		éng
+應		éng, ĭng
+譍		éng
+印		éng
+幼		éu
+醫		ĭ, muŏk
+衣		ĭ
+依		ĭ
+衣		ĭ, é
+欹		kĭ
+漪		ĭ
+犄		ĭ
+猗		ĭ, ŏ̤
+伊		ĭ
+咿		ĭ
+鷖		ĭ
+倚		ī, āi
+輢		ī
+嬛		gìng
+縈		ìng
+喑		ĭng
+愔		ĭng
+音		ĭng
+瘖		ĭng
+陰		ĭng, ĕng
+音		ĭng
+瑛		ĭng
+英		ĭng
+攖		ĭng
+瓔		ĭng
+癭		ĭng
+纓		ĭng
+蘡		ĭng
+膺		ĭng
+鷹		ĭng
+因		ĭng
+垔		ĭng
+堙		ĭng
+姻		ĭng
+婣		ĭng
+氤		ĭng
+禋		ĭng
+絪		ĭng
+茵		ĭng
+裀		ĭng
+闉	인       	ĭng
+駰	인       	ĭng
+甖		ĭng
+罃		ĭng
+罌		ĭng
+湮		ĭng
+烟		ĭng, iĕng, hŏng
+飲	음       	īng
+影		īng, ōng
+優		iŭ
+憂		iŭ
+懮		iŭ
+耰		iŭ
+麀		iŭ
+呦		iŭ
+幽		hiŭ
+黝		iū
+謚		ié
+饐		ié
+噎		ié
+曀		ié
+殪		ié
+瞖		ié
+縊		ié
+翳		ié
+恚		hiê
+靨		iék
+饜		iéng
+厭		iéng, iĕng, ák, iēng
+醃		siéng, iĕng
+宴		iéng
+燕		iéng, iĕng
+讌		iéng
+要		iéu, iĕu
+椅		iē
+奄		iĕng
+崦		iĕng
+淹		iĕng
+閹		iĕng
+咽		iĕng, iék, iēng
+煙		iĕng, hŏng
+胭		iĕng
+埯		iēng
+堰		iēng
+偃		iēng
+蝘		iēng, ciēng
+鰋		iēng
+鼴		iēng, cièng
+黶		iēng
+魘		iēng
+掩		iēng, iĕng
+渰		iēng
+蟯		ngièu
+夭		iĕu, iēu
+喓		iĕu
+腰		iĕu
+葽		iĕu
+邀		iĕu
+妖		iĕu
+幺		iĕu
+幺么		iĕu
+殀		iēu
+窅		miēu
+杳		miēu
+窈		iēu, liēu, miēu
+抉		giók
+謁	알	hiók
+約		iók, ióh
+映		ióng, iáng
+盎		ióng
+暎		ióng
+怏		ióng
+鞅		ióng
+葯	약	iŏh
+娟		giŏng
+悁		giŏng
+淵		iŏng
+蜎		giŏng
+嫣		iŏng
+蔫		iŏng
+鄢		iŏng
+央		iŏng
+殃		iŏng
+泱		iŏng
+䄃		iŏng
+鴦		iŏng
+墺		ó̤
+澳		ó̤, é̤ṳk
+隩		ó̤
+奧		ó̤
+沃	옥	áuk, uóh
+鋈	옥	áuk
+惡	악	áuk, ó, ū
+喔		áuk
+渥		áuk
+齷		áuk
+鏖		ngò̤
+阿		ŏ̤, ăk, ĭ, ă
+妸		ō̤
+懊		ō̤
+襖		ō̤
+搕		kŏk, káuk
+恩		ŏng
+秧		ŏng
+甕		áe̤ng
+熨		ó̤i, ók
+塢		ó
+瘀		ó
+咀		có, cū
+蠖		hô
+欝		ók
+鬱	울	ók
+剭		ók
+屋		ók
+幄		ók, áuk
+握		ók
+揾		óng
+愠		óng
+醖	온       	óng
+蓊		óng
+尉		ói
+慰		ói
+畏		ói
+蔚		ói
+穵		uák
+贃		cuáng, téng
+窊		uă
+窪		uă
+蛙		uă
+哇		uă
+娃		uă
+彎		uăng
+灣		uăng, uàng
+涴		uāng
+剜		uāng
+惋		uāng
+捥		uāng
+椀		uāng
+琬		uāng
+盌		uāng
+腕		uāng
+蜿		uāng
+豌		uāng
+斡		guāng
+婉		uāng
+宛		uāng
+菀		uāng
+綰		guāng, uāng
+怨		uóng
+濊		uói
+薈		guói
+噦		uói
+穢		uói
+踒		kuò
+渦		uŏ
+窩		uŏ, uō
+婐		uō
+洸		guòng
+汪		uŏng
+眢		uŏng
+鴛		uŏng
+冤		uŏng
+鵷		uŏng
+寃		uŏng
+苑		uōng
+枉		uōng
+倭		uŏi, uŏ
+椳		uŏi
+渨		uŏi
+煨		uŏi
+猥		uŏi
+隈		uŏi
+偎		uōi
+汙汚污		ŭ, ó
+嗚		ŭ
+圬		ŭ
+杇		ŭ
+烏		ŭ
+鎢		ŭ
+鄔		ŭ
+溫		ŭng
+氳		ŭng
+塕		ŭng, ūng
+翁		ŭng
+䱵	옹       	ŭng
+穩		ūng
+緼		ūng, ŭng
+韞		ūng
+惲		ūng
+蘊		ūng
+隱		ūng
+威		ŭi
+葳		ŭi
+逶		ŭi
+委		ūi
+萎		ūi
+餧		ūi
+骫		ūi
+嫗		hé̤ṳ
+飫		hé̤ṳ, né̤ṳ
+噢		é̤ṳk
+燠	욱	é̤ṳk
+彧		é̤ṳk
+薁		é̤ṳk
+郁		é̤ṳk
+壅		é̤ṳng
+擁		é̤ṳng
+紆		hṳ̆
+區		kṳ̆
+扵		ṳ̆
+於		ṳ̆, ŭ
+淤		ṳ̆
+傴		ṳ̄
+慇		ṳ̆ng
+廱		ṳ̆ng
+澭		ṳ̆ng
+癰		ṳ̆ng
+邕		ṳ̆ng
+雍		ṳ̆ng
+雝		ṳ̆ng
+饔		ṳ̆ng
+殷		ṳ̆ng, ṳ̄ng
+酢		cá, dá
+笮	착       	cáh
+暫		câng
+在		câi
+蕞蕝		cháuk
+艖		chă
+雜	잡	căk
+𢶍		căk
+殘		càng
+嵌		gàng
+慙慚		càng
+才		cài, chài
+材		cài, chài
+財		cài
+栽		căi
+纔		chăi, chài
+載		cāi, cái
+嘈		cău, cò̤
+贈		câing
+齊		cà̤
+齊		cà̤, căi, cṳ̆
+嚌		că̤
+懠		că̤
+臍		că̤, sài
+蠐		că̤
+薺		cā̤
+鱭		cā̤
+蠈		cĕk
+賊	적	cĕk, chĕk
+鰂		cĕk
+鱡		cĕk
+截	절	cĕk
+層		cèng
+曾		cĕng
+猙		cĕng
+睜		cĕng
+橧		cĕng
+繒		cĕng
+牸		cê
+字		cê
+輯	집	cék, cĭk
+瘠	척	cék
+踖		sék, cék
+堲		cék
+婧		cêng
+淨		cêng, ciâng
+穽		sêng
+阱	정       	sêng
+靖		cêng
+靚		cêng
+靜		cêng
+盡		cêng
+就		cêu
+鷲		cêu
+集	집	cĭk
+籍	적	cĭk
+嫉	질	cĭk
+疾	질	cĭk
+蒺		cĭk
+寂	적	cĭk
+情		cìng
+晴		cìng, sàng
+秦		cìng
+螓		cìng
+鬵		sìng
+請		chīng, chiāng
+蝤		iù
+遒		iù
+酋		iù
+湫		chiŭ
+藉		ciâ, cĭk
+䆊		iê
+槧		chiéng, ciēng
+洊		ciéng
+荐		ciéng
+賤		ciêng, siâng
+漸		ciêng
+誚		ciéu, siéu
+捷		ciĕk
+錢		cièng
+潛潜		cièng
+前		cièng, sèng
+戔		chiĕng, ciĕng
+俴		ciēng
+諓		ciēng
+踐		ciēng
+餞		ciēng, cēng
+噍		cièu, ciéu
+憔		cièu
+樵		cièu
+僬		ciĕu
+譙		ciĕu, ciéu
+鐎		ciĕu
+嚼	작	ciók, ciŏh
+匠		chióng
+牆		chiòng
+檣		chiòng
+牆		chiòng
+銼		chó̤
+坐		cô̤, sô̤i
+座		cô̤
+造		cô̤, chô̤
+皁皂		cô̤
+㔌		cáuk
+曹曺		cò̤
+槽		cò̤, sò̤
+漕		cò̤
+䐬		cò̤
+艚		cò̤
+螬		cò̤
+怍		cŏk
+昨	작	cŏk
+柞	작	cŏk
+酢		cŏk
+鑿		cŏk
+存		còng
+藏		còng, câung
+蹲		cŏng, chiòng
+鱒		cŏng
+觕		dáe̤k, chŭ
+罪		cô̤i
+辠		cô̤i
+裁		còi
+崔		chŏi
+捽		cók
+吮		cóng
+雋		cóng
+摧		chói
+顇		cói
+悴		côi
+瘁		côi
+萃		chôi
+瓚		cuāng
+趲		cuāng
+祚		cuô
+胙		cuô
+阼		cuô
+柮	돌	duók
+絶	절	cuŏk
+全		cuòng
+泉		cuòng
+徂		cù
+殂		cù
+粗		chŭ
+沮		cū
+族	족	cŭk
+潨		cùng
+仝		dùng
+叢		cùng
+悰		cŭng
+琮		cŭng
+淙		cŭng
+鬃	종       	cŭng, cĕ̤ng, cē̤ng
+檇		cŭi
+漬		cé̤ṳ
+怚		cé̤ṳ
+眥		cé̤ṳ
+聚		cê̤ṳ
+自		cê̤ṳ
+自		cê̤ṳ, cê
+歜		ché̤ṳk
+𣀒		ché̤ṳng
+孖		cṳ̀
+孳		cṳ̀
+慈		cṳ̀
+鶿		cṳ̀
+磁		cṳ̀
+疵		cṳ̆
+胔		cṳ̆
+骴		cṳ̆
+茨		cṳ̆, chié
+餈		cṳ̆
+𩜴		cṳ̆
+從		cṳ̀ng, cê̤ṳng, cŭng, chṳ̆ng
+侘		chá
+詫		chá
+蠆		chái
+扠		chă
+揥		tá̤
+敕		sáiu, ték
+蟶		tĕng
+橕		chĕng
+慸		dé
+彳		ték
+彳		ték
+勅		ték
+栻		sék
+飭⿰飠⿱㐅力		ték
+騁		péng
+疢		téng, cīng
+痴		chĭ
+癡		chĭ
+笞		chĭ
+絺		hĭ
+恥		tī
+祉		cī
+褫		dī
+裎		tìng
+琛		tĭng
+檉		tĭng
+赬		tĭng
+逞		tīng
+抽		tiŭ
+瘳		tiŭ
+丑		tiū
+獺	달	tiák
+屮		tiék
+屮		tiék
+徹		tiék
+撤		tiék
+螭		liè
+魑		liè
+跮		diĕk
+覘		ciĕng
+蕆		diēng
+諂		tiēng
+惆		dièu
+超		chiĕu
+辵		chiók
+辵辶		chiók
+鬯		tióng
+悵		tióng
+暢		tióng
+韔		tióng
+鬯		tióng
+昶		chiōng, tiōng
+踔	탁	dáuk
+闖		cháung
+瞠		dòng
+楯		dōng
+怵		tók
+黜	출	tók
+杶		chŭng
+椿		chŭng
+寵		tūng, tṳ̄ng
+𠖥「寵」		tūng
+畜		hé̤ṳk
+滀		hé̤ṳk
+蓄	축	hé̤ṳk, háe̤k
+兪		ṳ̀
+兪		ṳ̀
+樗		ṳ̀
+妯	축	dṳ̆k, tiŭ
+蓫		dṳ̆k
+忡		chṳ̆ng
+盅		chṳ̆ng
+坼		cháik
+拆		cháik, tiáh
+薩		sák
+𨐖		sák
+颯		sák
+散		sáng
+糤		sáng
+饊	산       	sáng
+哨		sáu, siéu
+筭		sáung
+算		sáung
+蒜		sáung
+腊	석	lăk, sék
+姍		săng
+珊		dăng, săng
+跚		săng, dăng
+三〣		săng, sáng
+傘		sāng
+傘		sāng
+繖		sāng
+顋		săi
+鰓		săi, sā̤
+嘶		săi
+捎		său
+莦		său
+壻		sá̤, sái
+細		sá̤
+塞		sáik, sái, sék
+栖		chă̤
+棲		chă̤
+犀		să̤
+粞		să̤
+西		să̤
+枲		sā̤
+葸		sā̤
+徙		sā̤
+璽		sā̤, sē̤
+洗		sā̤
+僧		cĕng
+鬙		cĕng
+罧		sĕng
+筅		chēng, siēng
+嗾		sĕu
+廀		sĕu
+棷		cĕu
+艘		sĕu
+叟		sēu, sĕu
+藪		sēu
+瞍		sēu
+靸	삽	ngék
+惜	석	sék
+昔	석	sék
+舄		sék
+熄	식	sék
+悉	실	sék
+膝	슬	chék
+蟋	실	sék
+析		sék
+淅		sék
+皙		sék
+蜥		sék
+裼	석	ték
+錫	석	sék
+晳晰		sék
+迅		séng
+姓		séng, sáng
+性		séng, sáng
+信		séng
+囟		séng
+訊		séng
+宿		séu, sé̤ṳk
+秀		séu
+繡		séu
+絲		sĭ
+萆𦱔		bĭ
+霫		sĭk
+息	식	sĭk
+騂		sĭng
+心忄㣺		sĭng
+心忄㣺		sĭng
+辛		sĭng
+新		sĭng
+薪		sĭng
+辛		sĭng
+星		sĭng
+腥		sĭng
+醒		sĭng, chāng
+伈		sīng
+惺𢜫		sīng
+修		siŭ
+滫		siŭ
+羞		siŭ, siēu
+脩		siŭ
+卸		siá
+瀉		siá
+靸	삽	liák
+綫		siáng
+線		siáng
+寫		siā
+泄		ié, siék
+繐		hiê
+躠		siék
+媟		siék
+𣊓		siék
+紲		siék
+薛	설	siék
+褻	설	siék
+屑		siék
+揳		siék
+楔	설	siék
+屧		siék
+夑「燮」		siék
+爕	섭	siék
+霰		siéng
+笑		chiéu
+肖		siéu, sáiu, siĕu
+鞘		siéu, său
+嘯		siéu
+些		siĕ
+䌳		siĕ
+渫		diĕk, siék
+韘		diĕk
+暹		sièng
+仙		siĕng
+僊		siĕng
+鮮		chiĕng, siĕng, siēng
+孅		chiĕng
+憸		chiĕng
+纖		chiĕng
+先		siĕng, sĭng, siéng, sĕng
+蹮		chiĕng, siĕng
+尠		siēng
+廯		siēng
+獮		siēng
+癬		siēng, chiāng
+蘚		siēng
+毨		siēng
+燹		siēng
+𥑻		siēng
+跣		siēng
+銑		siēng
+宵		siĕu
+消		siĕu
+硝		siĕu
+綃		siĕu
+蛸		siĕu
+逍		siĕu
+銷		siĕu
+霄		siĕu
+簫		siĕu
+蕭		siĕu
+小		siēu
+小		siēu
+筱		siēu
+篠		siēu
+削	삭	siók
+緗		siông
+廂		siŏng
+湘		siŏng
+相		siŏng, sióng, sŏng
+箱		siŏng
+襄		siŏng
+驤		siŏng
+想		siōng
+噪		só̤
+燥		só̤
+譟		só̤
+嗽		sáu
+索	색	sáuk, só̤h
+㨞		sáuk
+巽		sáung
+遜		sáung
+挼		nò̤, nùi
+唆		sŏ̤
+梭		sŏ̤
+莎		sŏ̤, să
+操		chŏ̤, chó̤, chău
+娑		sŏ̤
+䓾		sŏ̤
+搔		sŏ̤
+臊		chŏ̤, cŏ̤
+颾		sŏ̤
+騷		sŏ̤
+鰠		sŏ̤
+鱢		chŏ̤
+瑣𤨏		sō̤
+嫂		sō̤
+慅		chō̤
+鮹		sō̤
+鎻鎖		sō̤
+狻		sŏng, sà̤
+痠		sŏng
+酸		sŏng
+孫		sŏng
+搎		sŏng
+猻		sŏng
+蓀		sŏng
+飧		sŏng, chuăng
+宣		sŏng
+瑄		sŏng
+喪		sŏng, sáung
+桑		sŏng
+磉		sŏng
+損		sōng
+選		sōng
+顙		sōng
+碎		chó̤i
+蓑		sŏi, săi
+瀡		chōi
+髓		chōi
+愬		só, sáuk
+泝		só
+素		só
+訴		só
+遡		só
+塑塐		só
+恤		sók
+戌		sók
+樕		sók
+蔌		sók
+速		sók
+遬		sók
+餗		sók
+峻		cóng
+浚		cóng
+濬		cóng
+陖	준       	cóng
+宋		sóng, sáe̤ng
+送		sóng, sáe̤ng
+祟		sói
+粹		sói
+睟		côi
+誶		côi
+埽		suā
+掃		suā, sáu
+雪	설	suók
+歲		suói, huói
+賽		suói
+歳		suói
+㢝		sŭ
+穌		sŭ
+酥		sŭ
+蘇蘓		sŭ
+挱		sŭk, sŏ̤
+荀		sùng
+峋		sŭng
+洵		sŭng
+珣		sŭng
+詢		sŭng
+崧		sŭng
+嵩		sŭng
+鬆		sŭng, sĕ̤ng
+恂		sūng
+笋		sūng
+筍		sūng
+簨		sūng
+隼		sūng
+悚		sūng
+慫		sūng
+㩳		sūng
+竦		sūng
+聳		sūng
+綏		chŭi
+荽		sŭi
+雖		chŭi
+娶		ché̤ṳ
+賜		sé̤ṳ
+四		sé̤ṳ, sé
+泗		sé̤ṳ
+肆		sé̤ṳ, sé
+駟		sé̤ṳ
+伺		sê̤ṳ
+笥		sê̤ṳ
+夙		sé̤ṳk
+肅	숙	sé̤ṳk
+蓿	숙	sé̤ṳk
+驌		sé̤ṳk
+粟		sé̤ṳk, chióh
+繻		sṳ̆
+需		sṳ̆, ṳ̀
+鬚		sṳ̆
+愢		sṳ̆
+偲		sṳ̆
+司		sṳ̆, sĭ, să
+思		sṳ̆
+楒		sṳ̆
+緦		sṳ̆
+罳		cṳ̆
+㒋		sṳ̆
+廝		sṳ̆
+斯		sṳ̆
+澌		sṳ̆
+厶		sṳ̆
+厶		sṳ̆
+私		sṳ̆, săi
+湑		sṳ̆
+糈		sṳ̆
+撕		sṳ̆
+死		sṳ̄, sī
+胥		sṳ̄
+諝		sṳ̄
+醑		sṳ̄
+淞		sṳ̀ng
+㢲		sáung
+熯		háng
+鈉		năk
+戁		nāng
+橈		nàu, ngièu
+繞		nāu
+遶		nāu
+咡		né
+餌		né
+二		nê
+二		nê, lâng
+弍		nê
+樲		nê
+貳		nê
+任		êng, ìng
+妊		êng
+恁		êng
+鵀	임       	êng
+認		nêng
+仞		êng
+牣		êng
+訒		êng
+軔		êng
+韌	인       	êng, nông
+刃刄		êng
+而		ì
+栭		ì
+洏		ì
+而		ì
+輀		ì
+兒		ì
+鮞		ì
+耳		ngī
+耳		ngī, ngê
+爾		ī
+邇		ī
+入	입	ĭk
+入	입	ĭk, diē
+廿		nĭk, niêng, niék
+日	일	nĭk
+日	일	nĭk
+馹		ĭk, iăh
+溺		nĭk, niêu
+壬		ìng
+紝		ìng
+仁		ìng
+人亻		ìng
+人亻		ìng
+仍		ĭng
+稔		sīng
+腍		īng
+荏		īng
+衽		īng
+衽		īng
+飪		īng
+揉		iù
+柔		iù
+蹂		iù
+惹		niā
+爇	설	siék
+囁		niék
+讘		niék
+顳		niék
+苶		niĕk
+熱𤍠		iĕk
+髯	염       	iĕng
+蚺		iĕng
+冉		iēng
+染		niēng
+苒		iēng
+嬈		nièu
+蕘		ngièu
+饒		ngièu, nièu
+擾		iēu
+擾		iēu
+枘		iô
+汭		iô
+芮		iô
+蜹		iô
+禳		iông
+讓		iông, niông
+弱	약	iŏk, iók, iō
+箬	약	iŏk, niŏk
+蒻		iŏk
+鄀		iŏk
+若		iŏk
+然		iòng
+燃		iòng
+勷		siŏng
+攘		iŏng, iông
+瀼		siŏng
+壤		iōng
+穰		iōng
+愞		nô̤
+懦		nô̤
+氄		nōng
+冗		nōng
+冗		nōng
+唲		ĕ̤, è̤, ì, uă
+瞤		sóng
+軟		nuōng
+輭		nuōng
+撋		nuòi
+犉		sùng
+桵		ŭi
+緌		ŭi
+蕤		ŭi
+蕊蕋		lūi
+痿		ūi
+䞕		é̤ṳ
+潤		ê̤ṳng
+儒		ṳ̀
+孺		ṳ̀
+如		ṳ̀
+洳		ṳ̀
+茹		ṳ̀
+嚅		sṳ̆
+乳		ṳ̄, nèng
+汝		nṳ̄
+肉	육	nṳ̆k, éu
+肉⺼		nṳ̆k
+溽		ṳ̆k
+縟		ṳ̆k
+蓐		ṳ̆k
+辱		ṳ̆k
+戎		ṳ̀ng
+絨		ṳ̀ng
+茸		ṳ̀ng
+忍		ṳ̄ng, nūng
+嘽		dăng
+赤	적	chék
+尺		chék, chióh, chiĕ
+赤	적	chék, chiáh
+叱		chék, chiĕ
+斥	척	chék
+秤		chéng
+臭		chéu, cháu
+嗤		chĭ
+媸		chĭ
+蚩		chĭ
+鴟		chĭ
+齒		chī
+齒		chī, kī, ngāi
+埴		sĭk
+斟		cĭng
+稱		chĭng, chéng
+瞋		cĭng
+瀋		sīng
+縝		cīng
+犨		siù
+醜		chiū
+硨		chiă
+幟		chié
+糦		chié
+饎		chié
+掣		cié
+𤎷熾		chié
+侈		chiē
+撦		chiē
+哆		chiē
+幨		ciĕng
+襜		ciĕng
+闡		chiēng
+弨		ciĕu
+綽	작	chiók
+唱		chióng
+倡		chiŏng, chióng
+昌		chiŏng
+猖		chiŏng
+菖		chiŏng, chĕ̤ng
+閶		chiŏng
+鯧	창       	chiŏng
+廠		chiōng
+𢠵		chiōng
+敞		chiōng
+氅		chiōng
+厰		chiōng
+出	출	chók
+舛		chuāng
+喘		chuāng, chuōng
+舛		chuāng
+歠		chuók, cuók
+啜	철	cuók, chuók
+釧		chuóng
+穿		chuŏng
+川巛巜		chuŏng
+吹		chuŏi
+炊		chuŏi
+春		chŭng
+蠢		chūng
+處䖏		ché̤ṳ, chṳ̄
+俶		sé̤ṳk
+柷		cé̤ṳk
+觸	촉	ché̤ṳk
+銃		ché̤ṳng
+姝		tṳ̆
+樞		kṳ̆
+充		chṳ̆ng
+㤝		chṳ̆ng
+衝		chṳ̆ng
+帕		pá
+禡		má
+罵		má
+墁		mâng
+幔		mâng
+曼		mâng
+漫		mâng, màng
+蔓		mâng, muàng
+嫚		mâng
+慢		mâng
+謾		mâng
+邁		mâi
+貌		mâu
+貓		mà, mièu
+麻		mà
+痲		mà, muài
+麻		mà, muài
+媽		mā
+吵		chā, chāu
+馬		mā
+碼		mā
+馬		mā
+鞔		màng
+蠻		màng
+盲		màng
+蝱		màng
+尨		màng
+氓		màng
+甿		màng
+埋		mài, muài
+霾		mài, mói, muái
+髳		màu
+矛		màu
+矛		màu
+蝥		màu
+蟊		màu
+茅		màu
+卯		māu
+昴		māu
+賣		mâ̤
+佰		báik, báh
+陌	맥	báik
+孟		mâing
+懋		mâiu
+茂		mâiu
+袤		mâiu
+貿		mâiu
+瞀		mâiu
+買		mā̤, māi
+默		mĕk
+貊	맥	mĕk
+貘		mĕk
+驀		mĕk
+麥	맥	mĕk
+衇		mĕk, măh
+麥	맥	mĕk, măh
+脈脉		mĕk, măh
+盟		mèng
+萌		mèng
+猛		mēng, māng
+艋		mēng
+蜢		mēng, māng
+侔		mèu
+牟		mèu
+眸		mèu
+謀		mèu
+鍪		mèu
+麰		mèu
+牡		mēu, mū
+弭		né
+味		ê
+未		ê, muôi
+袂		mê
+寐		mê
+媚		mê
+謎		mê
+命		mêng, miâng
+黴		mì
+微		mì
+薇		mì
+彌		mì
+瀰		mì
+獼		mì
+糜		mì
+糜		mì
+蘼		mì
+醿		mì
+媺		mì
+嵋		mì
+楣		mì
+湄		mì
+眉		mì
+郿		mì
+麋		mì
+眯		mì, mê
+迷		mì
+麛		mì
+糸		sĭ
+糸		sĭ
+靡		pī
+美		mī
+米		mī
+米		mī
+宓		mĭk
+蜜		mĭk
+謐		mĭk
+密		mĭk
+覔覓		mĭk
+閩		mìng
+明		mìng, màng
+鳴		mìng
+名		mìng, miàng
+眳		mìng
+民		mìng
+岷		mìng
+旻		mìng
+珉		mìng
+緡		mìng
+瞑		mìng
+冥		mìng
+暝		mìng, màng
+榠		mìng
+溟		mìng
+茗		mìng
+螟		mìng
+銘		mìng
+蓂		mìng
+冂		hĭng
+冂		hĭng
+黽		mīng
+黽		mīng
+皿		mīng
+皿		mīng
+泯		mīng
+愍		mīng
+憫		mīng
+敏		mīng
+暋		mīng
+閔		mīng
+鰵		mīng
+酩		mīng
+乜	먀	miéh
+面		miêng
+面		miêng, méng
+麵		miêng
+妙		miêu
+廟		miêu
+謬		miêu
+庙		miêu
+搣	멸	miĕk
+滅	멸	miĕk
+㩢		miĕk, miăk
+篾		miĕk
+蔑	멸	miĕk
+蠛	멸	miĕk
+衊		miĕk
+宀		mièng
+宀		mièng
+棉		mièng
+綿		mièng
+緜		mièng
+眠		mièng, mìng
+勔		miēng
+愐		miēng
+沔		miēng
+湎		miēng
+緬		miēng
+免		miēng
+冕		miēng
+勉		miēng
+娩		miēng, uāng
+㝃		miēng
+眄		miēng
+猫		mièu, mà
+苗		mièu
+繆		mièu
+描		mièu
+杪		miēu
+渺		miēu
+眇		miēu
+藐		miēu
+邈		miēu
+*秒		miēu
+冒		mô̤
+勽		bô̤
+媢		mô̤
+帽		mô̤
+瑁		mô̤, nguôi
+耄		mô̤
+芼		mô̤, mò̤
+眊		mô̤
+冐		mô̤
+吂		máung
+漭		mâung
+劘		mò̤
+摩		mò̤
+磨		mò̤, mô̤, muài
+魔		mò̤
+麼		mò̤
+毛		mò̤
+旄		mò̤
+毛		mò̤
+酕		mò̤
+髦		mò̤
+寞	막	mŏk
+幕		mŏk, máuk
+漠	막	mŏk
+瘼		mŏk
+膜	막	mŏk, muò
+莫		mŏk, mŏ̤h
+鏌		mŏk
+蟆	마	mŏk, mà, mók
+硭		mòng
+鋩		mòng
+忙		mòng
+芒		mòng, mè̤ng
+茫		mòng
+邙		mòng
+墨	묵	mĕ̤k
+纆		mĕ̤k
+務		ô
+婺		ô
+霧		ô
+騖		ô
+懵		móng
+夢		móng, máe̤ng
+懜		móng, máe̤ng
+悶		mông
+懣		mông
+問		ông
+汶		ông
+紊		ông
+秣		muák
+抹	말	muák
+沫	말	muák
+万		uâng
+萬		uâng
+茉		muăk, mĕ̤k
+末	말	muăk
+袜		uăk
+襪		uăk
+帓		muăk
+瞞		muàng
+鏝		muàng
+饅		muàng, mìng
+鰻		muàng
+璊		muàng
+滿		muāng, māng
+晚「晩」		uāng, muōng
+挽		uāng
+輓		uāng
+墓		muó
+戊		muô
+募		muô
+慕		muô
+暮		muô
+妄		uông
+望		uông
+韎		muói
+妹		muói
+沬		muói
+昧		muôi
+魅		muôi, māi
+摸		muò, muŏ
+嫫		muò
+模		muò
+謨		muò
+捫		muŏ, muòng
+門		muòng
+亹		muòng, muōi
+門		muòng
+亡		uòng
+忘		uòng
+怋		huŏng
+惘		uōng
+網		uōng
+网		uōng
+罔		uōng
+輞		uōng
+魍		uōng
+网罒㓁		uōng
+媒		muòi
+枚		muòi
+梅		muòi
+煤		muòi
+玫		muòi
+痗		muòi
+禖		muòi
+脢		muòi
+鋂		muòi
+莓		muòi, muōi
+每		muōi
+浼		muōi, miēng
+尾		muōi
+毋		ù
+无		ù
+毋		ù
+無		ù, mò̤
+蕪		ù
+巫		ŭ
+誣		ŭ
+侮		ū
+儛		ū
+廡		ū, ù
+憮		ū
+武		ū
+甒		ū
+碔		ū
+舞		ū
+鵡		ū
+姆		mū
+拇		mū, mō̤
+某		mū
+母		mū, mō̤
+姥		mū
+俛		hū
+苜	목	mŭk
+殁		mŭk, muŏk
+勿		ŭk
+物	물	ŭk
+鶩		mŭk
+木	목	mŭk
+木	목	mŭk, mĕ̤k
+楘		mŭk
+沐	목	mŭk
+霂		mŭk
+牧		mŭk
+目	목	mŭk, mĕ̤k, mĕk
+睦		mŭk
+穆		mŭk
+目罒		mŭk
+沕		ŭk
+沒	몰	mŭk
+文		ùng
+抆		ùng
+文		ùng, muòng, ông
+聞		ùng, ông
+蚊		ùng, hŭng
+幪		mùng
+曚		mùng
+朦		mùng
+檬		mùng
+濛		mùng, mŭng
+矇		mùng
+艨		mùng
+蒙		mùng, màng
+饛	몽       	mùng
+刎		ūng
+吻		ūng
+冡		tūng
+蠓		mūng, mē̤ng
+瞎	할	hák
+呷		gák
+厂		háng
+厂		háng
+暵		háng
+漢		háng
+㖑		hái, hâi
+嚇		háik, hiáh
+孝		háu
+㗿		hă
+䛅		găk
+灘		tăng
+蚶		hăng
+闞		hāng, káng
+咍		hăi
+海		hāi
+醢		hāi
+哮		hău
+虓		hău
+吼		hāu
+黑	흑	háik
+黑	흑	háik
+赫	혁	háik
+詬		gáiu
+襾西		să̤
+湱		hĕk
+砉		hĕk
+薨		ĕng
+渹		ĕng
+轟		ĕng
+亨		hĕng
+脝		hĕng
+嘐		gĕu
+氣		ké
+餼		ké
+侐		hék
+洫		hék
+吸	흡	ngék
+歙		hék
+潝		hék
+熻		hék
+翕		hék
+闟		hék
+仡		ngék
+迄		ngék
+赩		hék
+肸		hék
+妗		gêng
+𧽒		chéu
+僖		hĭ
+嘻		hĭ
+嬉		hĭ
+禧		hĭ
+蟢		hĭ
+譆		hĭ
+熹熺「&」		hĭ
+俙		hĭ
+希		hĭ
+晞		hĭ
+欷		hĭ
+睎		hĭ
+稀		hĭ
+豨		hĭ
+嚱		hĭ
+犧		hĭ
+羲		hĭ
+喜		hī
+匸		hī
+匸		hī
+閾	역	mĭk
+兄		hĭng, hiăng
+歆		hĭng
+興		hĭng, héng
+馨		hĭng
+詗		hīng
+休「烋」		hiŭ
+咻		hiŭ
+庥		hiŭ
+㹯		hiŭ
+貅		hiŭ
+鵂		hiŭ
+朽		hiū
+呀		iá, iă
+㙤		hiă
+罅		hiă
+戲		hié
+血		hiék
+血		hiék, háik
+熁		hiék
+謑		hiè
+釳		kiĕ
+醯		giĕ
+烕		miĕk
+祆		hiĕng
+幰		hiēng
+玁		hiēng
+險		hiēng
+顯		hiēng
+枵		hiĕu
+髤		hiĕu
+嘵		hiĕu
+曉		hiēu
+決	결	giók
+歇	헐	hiók
+蠍		hiók
+絢		hióng
+獻		hióng
+憲		hióng, hiēng
+向		hióng
+嚮		hióng
+曏		hióng
+珦		hióng
+謔		ngiŏk, kiŏk
+儇		hiŏng
+喧		hiŏng
+暄		hiŏng
+烜		hiŏng
+萱		hiŏng
+諠		hiŏng
+諼		hiŏng
+軒		hiŏng
+鄕「鄉」		hiŏng
+香		hiŏng
+香		hiŏng
+煊		hiŏng
+蠁		hiōng
+響		hiōng
+饗		hiōng
+享		hiōng
+壑	학	káuk
+郝		káuk, sék
+炕		káung
+呵		ŏ̤, ò̤, hŏ̤, hĕ̤, hè̤
+訶		ŏ̤
+嗃		gō̤
+好		hō̤, hó̤
+肛		gŏng
+臖		háe̤ng
+焮「炘」		hâe̤ng
+㗾		hĕ̤
+訓		hóng
+戇		góng, nóng
+諱		hói
+化		huá
+豁		guák
+喚		huáng
+奐		huáng
+煥		huáng
+𦶎		huà
+譁		huà
+渙		huàng
+懽		huăng
+歡		huăng
+讙		huăng
+貛		huăng
+驩		huăng
+煖		nuāng, nōng, nuōng
+歪		uăi
+貨		huó
+癨	곽	huók
+藿		huók
+霍		huók
+忽	홀	huók
+惚	홀	huók
+笏		huók
+欻		huók
+况		huóng
+況		huóng
+翽		uói
+悔		huói
+晦		huói
+誨		huói
+嘒		uói
+嚖		uói
+靧		huôi
+喙		huôi
+靴		kuŏ
+火		huō, huōi
+火灬		huō
+慌		huŏng
+肓		huŏng
+荒		huŏng
+衁		huŏng
+𧧢		huŏng
+婚		huŏng
+惛		huŏng
+昏		huŏng
+閽		huŏng
+怳		huōng
+貺		huōng
+賄		uōi
+呼		hù, hŭ, gáe̤
+嘑		hù
+滹		hù
+膴		ū, ù
+虍		hū
+滸		hū
+琥		hū
+虍		hū
+虎		hū
+舡		sùng
+葷		hŭng
+扮		hūng
+褘		ùi, hŭi
+灰		hŭi, hŭ
+豗		hŭi
+煇		hŭi
+徽		hŭi
+揮		hŭi, hùng
+暉		hŭi
+翬		hŭi
+輝		hŭi
+隳		hŭi
+撝		hŭi
+麾		hŭi
+卉		ūi
+毀		hūi
+燬		hūi
+譭		hūi
+虺		ūi, huŏi
+呴		hé̤ṳ
+姁		hé̤ṳ, hṳ̆, hṳ̄
+煦		hé̤ṳ
+慉		hé̤ṳk
+旭		é̤ṳk
+頊		é̤ṳk
+衅		hé̤ṳng
+釁		hé̤ṳng
+睢		cṳ̆
+盱		hṳ̆
+訏		hṳ̆
+噓		hṳ̆
+歔		hṳ̆
+詡		hṳ̄
+許		hṳ̄
+虫		tṳ̀ng
+虫		tṳ̀ng, tè̤ng
+塤		hṳ̆ng
+壎		hṳ̆ng
+勳「勛」		hṳ̆ng
+曛		hṳ̆ng
+熏		hṳ̆ng
+燻		hṳ̆ng
+獯		hṳ̆ng
+纁		hṳ̆ng
+薰		hṳ̆ng
+醺	훈       	hṳ̆ng
+酗		hṳ̆ng
+掀		hṳ̆ng, hiĕng
+忻		hṳ̆ng
+昕		hṳ̆ng
+欣		hṳ̆ng
+兇		hṳ̆ng
+凶		hṳ̆ng
+匈		hṳ̆ng
+洶		hṳ̆ng
+訩		hṳ̆ng
+銎	공       	kṳ̆ng
+苫		cáing
+溼		sék
+濕		sék
+奭		hék
+螫	석	sék
+襫		hék
+適	적	sék
+釋	석	sék
+𢂑		sék
+式	식	sék
+拭	식	sék, chék
+軾		sék
+飾		sék
+失		sék
+室	실	sék
+聖		séng, siáng
+勝		séng, sĭng
+狩		séu
+獸		séu
+呞		sĭ
+詩		sĭ
+𪗪		sĭ
+尸		sĭ
+尸		sĭ
+蓍		sĭ
+鳲		sĭ
+豕		chī
+豕		chī
+屍		sī
+矢		chī
+矢		chī
+深		chĭng
+聲		sĭng, siăng
+升		sĭng, cĭng
+昇		sĭng
+陞		sĭng
+身		sĭng
+伸		sĭng
+呻		sĭng
+申		sĭng
+紳		sĭng
+身		sĭng
+娠㛛		sĭng
+審		sīng
+沈		sīng, tìng
+諗		sīng
+哂		sīng
+矧		īng
+淰		sīng
+收		siŭ, séu
+首		siū
+守		siū
+手		chiū
+首		siū, séu
+手扌		chiū
+樜		ciá
+舍		siá, siā
+赦		siá
+奢		chiă
+鉈		siă
+捨		siā
+翄翅		chié
+世		sié
+啻		siê
+貰		siê
+設	설	siék
+扇		siéng
+煽		siéng, siĕng
+施		siĕ, sié, chiē, ê
+絁		siĕ
+弛		chiē
+羶		siĕng
+閃		siēng
+燒		siĕu
+翛		siĕu
+少		siēu, siéu, ciēu
+爍		chiók
+鑠	삭	chiók
+餉		hióng
+傷		siŏng
+商		siŏng, sŏng
+殤		siŏng
+觴		siŏng
+賞		siōng
+束	속	sók
+舜		sóng
+蕣		sóng
+帨		suói
+稅		suói
+瞬		sūng
+水		cūi
+水氵氺		cūi
+戍		sé̤ṳ
+弑		sé̤ṳ
+試		sé̤ṳ, sé, ché
+庶		sé̤ṳ
+恕		sé̤ṳ
+叔	숙	sé̤ṳk, cé̤ṳk
+菽		sé̤ṳk
+倐倏		sé̤ṳk
+輸		sṳ̆, suŏ
+書		cṳ̆
+紓		chṳ̆
+舒		chṳ̆
+始		sṳ̄, sé̤ṳ
+黍		sṳ̄
+鼠		chṳ̄
+暑		sṳ̄
+癙		chṳ̄
+黍		sṳ̄, sē̤
+鼠		chṳ̄
+㲓		ṳ̀ng
+摏		cṳ̆ng
+舂		cṳ̆ng
+耐		nâi
+奈		nâi
+柰		nâi
+那		nā, nò̤, hiā
+捺		năk
+納	납	năk
+衲	납	năk
+軜		năk
+笝		năk
+難		nàng, nâng
+南		nàng
+楠		nàng
+男		nàng
+枏		nàng
+攤		tăng
+揇		nāng
+腩		nāng
+螚		dài
+乃		nāi
+鼐		nāi
+峱		nàu
+耨		nâiu
+坭		nà̤
+泥		nà̤, nâ̤
+能		nèng
+佞		nêng
+禰		nī
+薾		ī
+惄		nĭk
+嚀		nìng
+濘		nìng
+寕「寧」		nìng
+甯「寗」		nìng, nêng
+攝	섭	niék
+籋		niék
+捻	염	niék, niĕng
+念		niêng, nâing
+尿		niêu
+年		nièng
+拈		niĕng
+鮎		niĕng
+撚		niēng
+嫋		niēu, nēu
+嬝		niēu, niŏ
+裊		niēu
+稬		nô̤
+嫩		nâung
+挪		nò̤
+娜		nō̤
+惱		nō̤
+碯		nō̤
+腦		nō̤
+嬲		nō̤
+訥	눌	nŏk
+諾		nŏk
+囊		nòng
+曩		nōng
+內		nô̤i
+餒		nōi
+怒		nô
+暖		nuāng, nōng
+餪		nuāng, nōng
+㛂		nguō
+捼		nuòi
+奴		nù
+孥		nù
+駑		nù
+努		nū
+弩		nū
+儂		nùng, nè̤ng
+憹		nùng
+膿		nùng, nè̤ng
+農		nùng
+噥		nùng, nŭng
+濡		sṳ̆
+褥	욕	ṳ̆k
+涊		ṳ̄ng, niēng
+蜡		chá
+燦		cháng
+璨		cháng
+粲		cháng, chāng
+菜		chái
+蔡		chái
+謲		cháing
+倩		cháing, chiáng
+茜		cháing
+蒨		cháing
+撮		cháuk
+驂		chăng
+慘		chāng
+憯		chāng
+猜		chăi, chuŏi
+寀		chāi
+彩		chāi
+採		chāi
+綵		chāi
+采		chāi
+緀		chá̤
+磧		cáik
+蹭		cáing
+湊		cháiu
+腠		cáiu
+輳		cáiu
+凄		chă̤
+妻		chă̤
+悽		chă̤
+淒		chă̤
+緀		chă̤
+萋		chă̤
+緝	집	cék
+葺		cék
+七	칠	chék
+柒		chék
+漆	칠	chék
+慼	척	chék
+戚	척	chék
+鏚	척	chék
+浸		céng
+凊		chéng
+雌		chĭ
+侵		cĭng
+沁		sĭng, sīng
+駸		cĭng
+淸		chĭng
+睛		cĭng
+親		chĭng
+靑		chĭng, chăng
+寢		chīng
+楸		chiŭ
+秋		chiŭ
+鞦		chiŭ
+鶖		chiŭ
+鰍鰌		chiŭ
+莿		chié
+妾	첩	chiék
+切		chiék
+竊	절	chiék
+砌	체	chiék
+*浸		siéng
+塹		ciêng, chiêng
+壍		ciêng
+遷		chiĕng
+韆		chiĕng
+鋟		chiĕng
+僉		chiĕng
+𠠃		chiĕng
+仟		chiĕng
+千		chiĕng
+芊		chiĕng
+迁		chiĕng
+阡		chiĕng
+淺		chiēng
+鍫鍬		chiĕu
+俏		chiēu
+峭		chiēu
+悄		chiēu
+鵲	작	chiók
+斨		chiòng
+蹌		chiŏng
+蹡		chiŏng
+鏘		chiŏng
+剉		chó̤, chó̤i
+脞		chó̤
+糙		chó̤
+倅	쉬	có̤h
+錯	착	cháuk, chó̤, chó
+寸		cháung
+寸		cháung
+搓		chŏ̤
+搓		chŏ̤
+瑳		chŏ̤
+磋		chŏ̤
+蹉		chŏ̤
+懆		chō̤, chó̤
+艸		chō̤, chāu
+草		chō̤, chāu
+艸艹		chō̤
+村		chŏng, chuŏng
+倉		chŏng
+蒼		chŏng
+鶬		chŏng
+滄		chŏng
+瑲		chŏng
+忖		chōng
+莝		chó̤i
+催		chŏi, chuŏi
+璀		chŏi
+縗		sŏi
+漼		chōi
+措		chó
+醋		chó
+猝		cók, côi
+竣		cóng
+翠		chói
+啐		côi
+淬		côi
+焠		côi, cì
+爨		chuáng
+竄		chuáng
+譔		cuâng
+悛		chuăng
+拴		chuăng
+痊		chuăng
+筌		chuăng
+縓		chuăng
+荃		chuăng
+詮		chuăng
+銓		chuăng
+餐		chuăng
+厝		chuó
+敠		duók
+脆脃		chuói
+毳		chuói
+岨		cù
+砠		cù
+蛆		cù
+麤		chŭ
+蔟		cŭk
+簇		cŭk
+逡		cŭng
+聦		chŭng
+葱		chŭng, chĕ̤ng
+騘		chŭng
+樅		cŭng
+聰		chŭng
+驄		chŭng
+趣		ché̤ṳ
+朿		ché̤ṳ
+蛓		ché̤ṳ
+刺		ché̤ṳ
+佽		ché̤ṳ, ché
+次		ché̤ṳ
+蹴		ché̤ṳk
+促		ché̤ṳk
+趨		chṳ̆
+趑		chṳ̆
+疽		cṳ̆
+趄		cṳ̆
+苴		cṳ̆
+取		chṳ̄, ché̤ṳ
+佌		chṳ̄
+此		chṳ̄
+泚		chṳ̄, sā̤
+恰		kák
+掐		kák
+看		káng
+勘		káng
+磡		káng
+嘅		kái
+慨		kái
+愒		kái
+憩		kái
+欬		kái, kâe̤ng
+鍥	계	gáik
+磕		káuk, kái, kŏk
+堪		kăng
+龕		kăng
+坑		kăng
+凵		kāng
+凵		kāng
+侃		kāng
+衎		hāng
+豻		hāng, ngâng
+坎		kāng
+埳		kāng
+轗		kāng
+瞰		hāng, káng
+開		kăi, kŭi
+揩		kăi
+凱		kāi
+塏		kāi
+愷		kāi
+鎧		kāi
+闓		kāi
+楷		kāi
+愾		kái
+克		káik
+刻	각	káik
+剋		káik
+喀		káik
+客	객	káik, káh
+緙		gáik
+叩		káiu
+扣		káiu
+簆		káiu
+釦		káiu
+够夠		gáiu
+寇		káiu
+溪		kă̤
+谿		kă̤
+硜		kĕng
+鏗		kĕng, kiăng, kiāng, kiàng
+牽		kĕng, kèng
+犬		kēng
+犬犭		kēng
+絅		gēng
+褧		gēng
+肯肻		kēng, kīng
+摳		kĕu
+彄		kĕu
+韝		gĕu
+膠		gĕu, gă
+口		kēu
+口		kēu, kāu, kèu
+亟		hé, gék
+气		ké
+气		ké
+棄		ké
+器		ké
+泣		kék
+湆		kék
+綌	격	kék
+隙		kék
+蛣		gék
+㓤		gék
+圣		séng
+慶		kéng
+磬		kéng
+罄		kéng
+糗		chéu
+觭		gì
+僛		kĭ
+欺		kĭ
+踦		kĭ
+屺		gī
+杞		gī
+起		kī
+豈		kī, kāi, kiēu
+詰		kĭk
+硎		hìng
+嶔		kĭng
+欽		kĭng
+衾		kĭng
+卿		dĭng
+輕		kĭng
+傾		kīng, kìng
+頃		kīng, kĭng
+謦		kīng
+丘		kiŭ
+蚯		kiŭ
+邱		kiŭ
+坵		kiŭ, kŭ
+企		kié
+契		kié, siék
+揭	게	giék
+朅		giék
+怯		kiék
+歉		kiék
+挈		giék, giĕk
+慊	겸	kiék, kiĕng
+愜		kiék
+篋	협	giék
+欠		kiéng
+欠		kiéng
+趬		kiéu
+竅		kiéu
+窺		kiĕ
+闚		kiĕ
+跬		giĕ, kiê
+刲		giĕ
+奎		giĕ
+睽		kiĕ
+睽		kiĕ
+吱		ciĕ
+掎		kiē
+綺		kiē
+跂		kiē
+啓		kiē
+啟		kiē
+棨		kiē
+綮		kiē
+愆		kiĕng
+褰		kiĕng
+騫		kiĕng
+慳		kiĕng
+汧		kiĕng
+嗛		kiĕng, gàng
+謙		kiĕng
+繾		kiēng
+譴		kiēng
+遣		kiēng
+𠿕		kièu
+蹺		kiĕu
+敲		kiĕu, ká
+磽		hiĕu
+蹻		giēu, giók, kiĕu
+巧		kiēu
+躩		kiók
+郤		kiók
+却	각	kiók
+羌		giŏng
+蜣		giŏng
+腔		kiŏng
+坷		kó̤
+犒		kó̤
+靠		kó̤
+矻		káuk
+窟	굴	káuk
+恪		káuk
+埆		gáuk
+確	확	káuk
+殼		káuk
+困		káung
+伉		káung
+珂		kŏ̤
+軻		kŏ̤, kó̤
+尻		kŏ̤
+疴		ŏ̤
+可		kō̤
+岢		kō̤
+攷		kō̤
+栲		kō̤
+槁「稾蒿」		gō̤
+考		kō̤
+坤		kŏng
+髡		kŏng
+亢		kŏng, káung
+康		kŏng
+糠		kŏng
+慷		kōng
+墾		kōng
+懇		kōng
+庫		kó
+袴		kó
+戶		hô
+戶		hô
+屈	굴	kók
+詘		kók
+嚳		gók
+酷	혹	gók
+哭		kók
+鞚		kóng
+控		kóng
+跪		gôi
+喟		ôi
+簣		gôi
+蕢		gôi
+骻		kuá
+胯		kuá
+蛞	활	guák
+适		guák
+闊濶		kuák
+㧄		guâng
+快		kuái, ká̤
+夸		kuă
+姱		kuă
+誇		kuă
+跨		kuā, kià, kiă
+寬		kuăng
+欵		kuāng
+款		kuāng
+窾		kuāng
+塊		kuāi, dó̤i
+蒯		kuāi
+課		kuó
+廓	확       	guóh
+鞹	곽       	guóh
+缺		kuók, kiék
+闕	궐	kuók
+闋		kuók
+勸		kuóng
+綣		guóng
+噲		guói
+科		kuŏ
+窠		uŏ
+簻		kuŏ
+薖		kuŏ
+蝌		kuŏ
+顆		kuō
+鬈	권       	guòng
+巛川		chuŏng
+棬		kuŏng
+劻		kuŏng
+匡		kuŏng, kuông
+恇		kuŏng
+眶		kuŏng
+筐		kuŏng
+壙		kuōng
+曠		kuōng, kuóng
+纊		kuōng
+盔		kuŏi
+詼		huŏi
+魁		kuŏi
+刳		gŭ, kuŏ
+枯		gŭ
+苦		kū
+倥		kŭng
+空		kŭng, kĕ̤ng, kóng, káe̤ng
+箜		kŭng
+崆		kŭng
+悾		kŭng
+壼		kūng
+悃		kūng
+閫		kūng
+囷		kūng, kṳ̀ng
+孔		kūng
+恢		hŭi
+虧		kŭi
+傀		gūi, kuŏ
+去		ké̤ṳ, kó̤, kṳ̄
+鞠		gé̤ṳk
+麴	국	gé̤ṳk, ké̤ṳk
+乞	걸	ké̤ṳk
+曲	곡	ké̤ṳk, kuóh
+䛪		ké̤ṳng
+嶇		kṳ̆
+敺		kṳ̆
+軀		kṳ̆
+驅		kṳ̆
+墟		hṳ̆
+椐		gṳ̆
+胠		kṳ̆
+袪		kṳ̆
+踽		gṳ̄
+齦		ngṳ̀ng
+穹		kṳ̆ng
+芎		gṳ̆ng
+恐𢙢		kṳ̄ng, kūng
+憇		kái
+慤		káuk
+帊		pá
+怕		pá
+拍	박       	páh
+湃		bái
+礮		páu
+脬		pă
+砰		pàng, pĕng
+潘		păng
+攀		păng
+眅		păng
+鞄		bàu
+拋		pău, pă
+烹		pĕng
+伻		pĕng
+怦		pĕng
+姘		pĕng
+剖		pēu
+嚊		pé
+庀		bê
+睥睤		bê, pā̤, bā̤
+癖		pék
+䦼		bék
+匹		pék
+劈		pék
+霹「鷿鼊」	벽	pék
+娉		péng
+聘		péng
+鈹		pì
+妃		hĭ
+裶		pĭ
+霏		pĭ
+啡		pĭ
+伾		pĭ
+豾		pĭ
+駓		pĭ
+悱		pī
+斐		pī
+譬		pī
+丕		pī
+仳		bī
+抨		bìng, pĕng
+繽		bĭng
+品		pīng
+僻	벽       	piáh, pék, piék
+閛	평       	piàng, biàng, pĕng
+肺		hié
+盻		hiê
+瞥		piék
+丿		piék
+丿		piék
+撆撇		piék
+騗騙	편편      	piéng
+片		piéng
+漂		piéu, piĕu
+票		piéu
+帔		piĕ
+披		piĕ
+批		piĕ
+磇		piĕ
+片		pièng
+偏		piĕng
+㾫		piĕng
+篇		piĕng
+翩		piĕng
+嫖		pièu
+嘌		piĕu
+鏢		piĕu
+麃		biĕu
+縹		piēu
+破		pó̤, puái
+粕	박       	pó̤h
+膊		báuk, bōng
+扑		páuk
+撲		páuk
+攴		páuk
+朴	박	páuk
+璞	박	páuk
+攴攵		páuk
+肨		páung
+鎊		bâung
+坡		pŏ̤, bŏ̤
+玻		bŏ̤
+叵		pō̤
+頗		pō̤, puō
+滂		bòng, bōng, pŏ̤
+磅		bòng, bâung, pòng
+雱	방       	pŏng
+霶	방       	pŏng
+𣂆		pŏng
+珀		páe̤k
+怤		hó
+訃		hó
+赴		hó
+仆		hó, páuk
+副		hó
+艴		hók
+彿		hók
+拂		hók, bĭk
+祓		bók
+髴		hók
+福	복	hók
+蝮	복	hók
+噴		póng, hūng
+𠯔		pói
+屁		pói, pé
+判		puáng
+泮		puáng
+頖		puáng
+㤆		huáng
+汎		huáng
+派		puái
+𥿯		puái
+幡		huăng
+翻		huăng
+怖		buó
+埔		buô
+配		puói
+霈		puói
+鋪		puŏ, puó
+𨁏		puŏ
+普		puō
+浦		puō
+妨		huòng
+芳		huŏng
+仿		huōng
+紡		huōng, pūng
+訪		huōng
+髣		huōng
+坯坏		puŏi
+肧		puŏi
+俘		hŭ
+孚		hŭ
+孵		hŭ
+敷		hŭ
+痡		hŭ
+稃		hŭ
+郛		hŭ
+麩		hŭ, puŏ
+弣		ū
+拊		ū
+撫		ū
+醭		pū, páuk
+紛		hŭng
+芬		hŭng
+雰		hŭng
+豐		hŭng
+酆	풍       	hŭng
+峰峯		hŭng
+丰		hŭng
+烽		hŭng
+蠭		pŭng
+鋒		hŭng
+忿		hūng
+捧		pūng, pùng
+䋎		dák
+鄭		dâng
+豸		câi
+豸		câi
+棹		câu, dó̤h
+櫂		câu
+茶		dà
+湛		dăng, tĭng, dāng
+宅		tĕk, dăh, cĕk
+擇		dĕk, dăh
+澤	택	dĕk, dăh
+螣		dèng
+澄		dèng, dìng
+瞪		dèng
+棖		dèng
+緻		dé
+峙		sê
+痔		dê
+彘		dê
+滯		dê
+治		dê, dì
+稚		dê
+稺		dê
+雉		dê
+莉		lê
+穉		dê
+蹢	척	dék
+擿		dék
+朕		dêng
+陣		dêng
+綻		dêng
+胄		dêu
+宙		dêu
+紂		dêu
+胄		dêu
+酎		dêu
+持		tì
+踟		tì
+馳		dì
+墀		dì
+蚳		dì
+遲		dì
+蟄	칩	dĭk
+擲	척	dĭk, cŏ̤h
+躑		dĭk
+植	식	sĭk
+直	직	dĭk
+篴		dĭk
+翟		dĭk
+値	치	sĭk, dĭk, dĕk
+沉		tìng
+霃	침       	tìng
+酲		tìng
+塵		dìng
+陳		dìng, dêng
+鴆		tĭng
+懲		dĭng
+儔		tiù
+幬		tiù, dō̤
+䬞		tiù
+椆		diù
+疇		tiù
+籌		tiù
+紬		diù, tiêu
+綢		diù, diĕu, tŏ̤
+裯		diù, dŏ̤
+躊		tiù
+稠		ciŭ
+呈		diàng
+程		tiàng, tìng
+埕		diàng, dìng
+薙		tié, dê
+澈		tiék
+兆		diêu
+旐		diêu
+肇		diêu
+趙		diêu
+鼂		diêu
+池		diè, dò̤
+轍	철	diĕk
+帙		diĕk
+秩		diĕk
+袠		diĕk
+廛		dièng
+躔		dièng
+邅		ciĕng
+晁		dièu
+朝		dièu, diĕu
+潮		dièu
+瑑		diông
+丈		diông, dâung, diòng, diōng
+仗		diông
+杖		tiông
+著	저	ciŏk, dé̤ṳ
+場		diòng
+場		diòng
+腸		diòng, dòng
+萇		diòng
+長		diòng, dòng, diông, diōng
+長镸		diòng
+檮		dò̤
+鐲	탁	sŏ̤h
+擢		cŏk, cĕk
+濁		cŏk
+濯		cŏk
+沌		dông
+硾		tói, tôi
+懟		dói
+縋		dôi
+墜		dôi
+摶		tuàng
+篆		duông
+廚		duò
+廚		duò
+傳		duòng, duông
+椽		tuòng
+术		sŭk
+鮦	동       	dùng
+憧		dùng
+艟		dùng
+幢		dùng
+撞		dùng, dâung, kâung
+窀		dŭng
+槌		tùi
+錘		tùi
+椎		tùi
+顀		cŭi
+住		cê̤ṳ
+柱		cê̤ṳ, têu
+筯		dê̤ṳ
+箸		dê̤ṳ
+筑「築」		dé̤ṳk
+躅		ché̤ṳk
+仲		dê̤ṳng
+重		dê̤ṳng, dâe̤ng, dṳ̀ng, tṳ̀ng
+蹰		dṳ̀
+滁		dṳ̀
+篨		dṳ̀
+躇		dṳ̀, tṳ̀
+除		dṳ̀
+儲		cṳ̆
+佇		tṳ̄
+宁		tṳ̄
+杼		tṳ̄, sṳ̄
+竚		tṳ̄
+紵		tṳ̄
+紵		tṳ̄
+羜		tṳ̄
+苧		tṳ̄, dâe̤
+軸	축	dṳ̆k, cháe̤k
+逐		dṳ̆k
+蠋		sṳ̆k
+蟲		tṳ̀ng, tè̤ng
+沖		chṳ̆ng
+种		chṳ̆ng
+翀		chṳ̆ng
+摋		sák
+歃	삽	chák
+霎		sák
+殺		sák, sái
+煞		sák
+鎩		sák
+翣		sák
+汕		sáng
+疝		sáng
+訕		sáng
+曬		sái
+刷	쇄	sáuk
+㕞		sáuk
+沙		să, săi
+砂		să
+紗		să
+裟		să
+柵	책	căk, cháik
+眚		chăng, sēng
+彡		săng
+彡		săng
+摻		chăng, chiĕng
+杉		săng
+山		săng
+山		săng
+芟		săng
+衫		săng
+嵼		sāng
+產産		sāng
+鯊		săi
+獅		sāi, sṳ̆
+崽		cāi
+弰		său
+梢		său
+稍		sāu
+澀		sáik
+澁	삽	sáik
+濇		sáik
+色	색	sáik
+嗇	색	sáik
+穡	색	sáik
+色	색	sáik
+瑟	슬	sáik
+蝨	슬	sáik
+瘦		sáiu
+屣		sā̤
+纚		sā̤
+釃		sā̤
+洒		sā̤, suā
+森		sĕng
+滲		sĕng
+生「鼪」		sĕng
+牲		sĕng
+生		sĕng, săng, chăng
+甥		sĕng
+笙		sĕng
+甡		sĕng
+㾪		sēng
+省		sēng, sīng, sāng
+廋		sĕu
+𢯱		sĕu
+蒐		sĕu
+筲		sĕu
+鈒		ngék
+疋		pék
+疋		pék
+汛		séng
+侁		sĭng
+莘		sĭng
+詵		sĭng
+駪		sĭng
+猩		sĭng
+箑	삽	ciĕk
+嬙		chiòng
+薔		chiòng, dù, sáik
+率		sáuk, lŭk
+蟀	솔	sáuk
+縮		sáuk, té̤ṳk
+謖		sáuk
+蹜		sáuk
+朔		sáuk
+槊	삭	sáuk
+矟		sáuk
+孀		sŏng
+霜		sŏng
+騻	상       	sŏng
+驦	상       	sŏng
+爽		sōng
+𤕤		sōng
+帥		só̤i, sáuk
+梳		sĕ̤, sŭ
+雙		sĕ̤ng
+榱		sŏi
+數		só, sáuk
+傻		suā
+灑		suā
+孿		luāng
+蔬		sŭ
+䟽踈		sŭ, sĕ̤
+疏		sŭ, sĕ̤, sáe̤
+疎		sŭ, sĕ̤
+𠩄		sū
+所		sū, sē̤
+毹		ṳ̀
+師		sṳ̆, săi, să
+篩		sṳ̆, tăi
+螄		sṳ̆
+使		sṳ̄, sé̤ṳ, sāi, sái
+史		sṳ̄
+駛		sṳ̄, sāi
+駛		sṳ̄
+瘦		ṳ̄
+虱		sáik
+閂	산       	cháung, gòng, sŏng
+砑		ngâ
+訝		ngâ
+迓		ngâ
+婗		â
+齧	설	ngák, ngiák, miĕk
+岸		ngâng, ngiâng
+雁		ngâng
+鴈		ngâng
+艾		ngái, ngié
+礙		ngâi
+閡		hâi
+衙		ngà
+牙		ngà
+牙		ngà
+芽		ngà
+齖		ngà
+哈		hă, hăk, kăh
+雅		ngā
+顏	안       	ngàng
+嵒		ngàng
+㗴		ngàng
+岩		ngàng
+巖		ngàng
+眼		ngāng
+硋		hài
+厓		ngài
+崖		ngài
+涯		ngài
+睚		ngài
+獃		dăi, ngài
+𤶗		dăi
+剴		kāi
+齵		ngàu, ngèu
+硬		ngâing
+霓		ngà̤
+倪		ngà̤
+猊		ngà̤
+輗		ngà̤
+鯢		ngà̤
+麑		ngà̤
+睨		ngā̤, ngâ̤, hā̤
+偶		ngēu
+耦		ngēu
+岌		ngék
+屹	흘	ngék
+埶		cék
+鷁		ék
+听		téng
+俓		géng
+疑		ngì
+沂		gì
+儀		ngì
+宜		ngì, ngiè
+嶷		ngì
+儗		ngī
+擬		ngī
+譺		ngī, ngái
+薿		ngī
+逆	역	ngĭk
+虉		ngĭk
+吟		ngìng
+唫		ngìng, géng
+迎		ngìng, ngêng, ngiàng
+凝		ngìng, ngĭk
+牛		ngiù, ngù
+牛牜		ngiù
+額	액       	ngiăh
+乂		ngiê
+刈		ngiê
+毅		ngiê
+艤		ngiê
+蟻		ngiê
+誼		ngiê
+議「&義?」		ngiê
+囈		ngiê
+蓺		ngiê
+藝		ngiê
+劓		ngiê
+羿		ngiê
+詣		ngiê
+硯		ngiéng
+喭		ngiêng
+彥「彦」		ngiêng
+唁		ngiêng
+諺		ngiêng
+釅		ngiêng
+驗		ngiêng
+𪖐		kiéu
+這		ciē
+糱	얼	ngiĕk
+闑		ngiĕk
+業	업	ngiĕk
+鄴		ngiĕk
+臬		ngiĕk
+臲		ngiĕk
+孽	얼	ngiĕk
+儼		ngièng
+嚴		ngièng
+䉷		ngièng
+研		ngiĕng, ngiéng
+妍「姸」		ngiĕng
+广		iēng
+广		iēng
+堯		ngièu
+僥		hiĕu, ngièu
+澆		hiĕu
+讞		hióng
+讞		hióng
+瘧	학	ngiŏk
+虐	학	ngiŏk
+言		ngiòng
+言		ngiòng
+巘		ngiōng
+仰		ngiōng
+嗷		ngó̤, ngò̤
+餓		ngô̤
+傲		ngô̤, ngō̤
+奡		ngô̤
+藕		ngâu
+咢		ngáuk
+噩		ngáuk
+愕	악	ngáuk
+萼	악	ngáuk
+諤	악	ngáuk
+鄂		ngáuk
+顎		ngáuk
+鶚「鰐」	악	ngáuk
+齶		ngáuk
+俄		ngò̤
+哦		ngò̤
+娥		ngò̤
+峩		ngò̤
+莪		ngò̤
+蛾		ngò̤
+鵝鵞		ngò̤, ngiè
+摮		ngò̤
+敖		ngò̤
+熬		ngò̤
+獒		ngò̤
+螯		ngò̤
+謷		ngò̤
+遨		ngò̤
+驁		ngò̤
+鰲		ngò̤
+鼇		ngò̤
+我		ngō̤, nguāi
+岳		ngŏk
+嶽	악	ngŏk
+鸑		ngŏk
+昂		ngòng
+卬		ngòng
+諢		hóng
+魏		ngôi
+僞		ngôi
+玩		nguâng, uàng
+翫		nguâng
+瓦		nguā
+瓦		nguā, nguâ
+刓		nguàng
+园		nguàng
+頑		nguàng
+啎		nguô
+寤「悟」		nguô
+晤		nguô
+誤		nguô
+遻		nguô
+卧臥		nguô
+愿		nguông
+願		nguông
+外		nguôi, ngiê
+聵		huôi
+訛		nguò
+譌		nguò
+兀	올	uŏk
+刖	월	uŏk
+屼		uŏk
+扤		uŏk
+杌		uŏk
+軏		uŏk
+月		nguŏk
+月		nguŏk
+跀		uŏk
+黿		nguòng
+元		nguòng
+原		nguòng, nguông
+嫄		nguòng
+源		nguòng
+芫		nguòng
+騵		nguòng
+阮		uōng
+吳		ngù
+梧		ngù
+蜈		ngù
+鼯		ngù
+齬		ngù
+吾		ngù
+五		ngū, ngô
+仵		ngū
+午		ngū
+忤		ngū
+迕		ngū
+伍〥		ngū, ngô
+崛		gŭk
+嵬		ngùi
+巍		ngùi
+危		ngùi
+寓		ngê̤ṳ
+庽		ngê̤ṳ
+遇		ngê̤ṳ, pâung
+御		ngê̤ṳ, ngâ
+馭		ngê̤ṳ
+憗		ngé̤ṳng
+娛		ngṳ̀
+嵎		ngṳ̀
+愚		ngṳ̀
+禺		ngṳ̀
+虞		ngṳ̀
+隅		ngṳ̀
+喁		ngṳ̀
+魚		ngṳ̀
+漁		ngṳ̀
+魚		ngṳ̀
+杌		tṳ̄
+俁		ngṳ̄
+麌		ngṳ̄
+圄		ngṳ̄
+圉		ngṳ̄
+敔		ngṳ̄
+禦		ngṳ̄
+語		ngṳ̄, ngê̤ṳ
+鋙		ngṳ̄
+玉「鈺砡」	옥	ngṳ̆k, nguŏh
+玉⺩		ngṳ̆k
+獄	옥	ngṳ̆k, nguŏh
+嚚		ngṳ̀ng
+垠		ngṳ̀ng, ngìng
+狺		ngṳ̀ng
+誾		ngṳ̀ng
+銀		ngṳ̀ng
+齗		ngṳ̀ng
+顒		ngṳ̀ng
+讍		ngáuk
+鱷		ngáuk
+舴		cá
+吒		chá
+咤		chá
+站		câng
+罩		dáu
+灹		băk
+戡		kăng
+嘲		càu
+摘		cáik, diáh
+謫	적	cáik
+讁		cáik
+置		dé
+智		dé
+疐		té
+致		dé
+躓		cé
+輊		cé
+縶		cék
+陟	척	ték
+挃		dék
+嫡	적	dék
+鎭鎮		déng
+椹		sêng, tĭng
+知		dĭ, dé
+蜘		dĭ, tĭ
+胝		dĭ
+黹		cī
+氐		dī
+黹		cī
+稙		sĭk
+偵		dĭng, diāng
+楨		dĭng
+禎		dĭng
+貞		dĭng
+徵		dĭng
+癥		dĭng
+珍		dĭng
+丁		dĭng
+玎		dĭng
+紾		cīng
+譸		tiù
+侜		ciŭ
+啁		ciŭ, diĕu
+輈		ciŭ
+肘		diū
+哲	철	diék
+喆		diék
+蜇		diék
+坫		diéng
+咮		diéu
+晝		diéu
+輒		diĕk
+鱣		ciĕng
+霑		ciĕng
+展		diēng
+獠		lièu
+調		dièu, dèu, diêu
+倀		tióng
+帳		dióng
+漲		dióng
+脹		dióng
+着	착	ciŏk, diŏh
+張		diŏng
+卓	탁       	dó̤h, dáuk
+桌「卓」	탁(탁)	dó̤h
+瘃		dáuk
+倬		dáuk
+㧻		dáuk
+斲	착	dáuk
+涿		dáuk
+琢	탁	dáuk
+諑		dáuk
+樁		cŏng
+砧		dōng, tĭng, dĭng
+䍜		dáe̤k
+絀		kók, tók, ciók
+註		cuó
+剟		cuók
+惙		cuók
+掇		cuók
+畷		cuók
+綴		cuók
+輟	철	cuók
+檛		kuŏ
+囀		duōng
+轉		duōng
+屯「芚」		dŭng, dòng
+迍		dŭng
+追		dŭi
+駐		cé̤ṳ
+竹	죽	dé̤ṳk
+竹⺮		dé̤ṳk
+株		tṳ̆, dău
+蛛		tṳ̆
+誅		dṳ̆
+邾		tṳ̆
+猪		dṳ̆
+丶		cṳ̄
+丶		cṳ̄
+拄		cṳ̄
+貯		tṳ̄, diō
+中		dṳ̆ng, dé̤ṳng, dŏng
+忠		dṳ̆ng
+衷		dṳ̆ng
+夂		cṳ̆ng
+夂		cṳ̆ng
+斵		dáuk
+椓	탁	dáuk
+奼		chá
+妲		dák
+怛	달	ták
+嗒		ták
+答		dák
+荅		dák
+褡		dák
+旦		dáng
+笪		dáng
+碓		dái
+戴		dái
+帶		dái
+店		dáing
+打		dā
+丹		dăng
+担		dăng, dáng
+殫		dăng
+簞		dăng
+襌		dăng
+鄲		dăng
+丼		păng, pōng
+耽		dăng
+儋		dăng
+擔		dăng, dáng, siêng
+亶		dāng
+紞		dāng
+膽		dāng
+兜		dău, dĕu
+帝		dá̤
+螮		dá̤
+諦		dá̤
+得	득	dáik
+德	덕	dáik
+淂		dáik
+凳		dáing
+鐙「嶝」		dáing
+鬥		dáiu
+鬥		dáiu, dáu
+鬪		dáiu
+鞮		dà̤
+低		dă̤
+橙		cèng
+燈		dĕng, dĭng, diĕng
+登		dĕng
+簦		dĕng
+等		dēng, dīng
+篼		dĕu
+斗		dēu
+抖		dēu, dāu
+斗		dēu, dāu
+枓		dēu
+蚪		dēu
+陡		dēu
+鳥		nēu
+蔦		nēu
+鳥		nēu, cēu
+嚏		té
+蔕		dé, dái
+鍉		sê
+滴	적	dék
+甋		dék
+的	적	dék
+鏑	적	dék
+靮		dék
+矴		déng
+顁		déng
+羝		dì
+底		dī, dā̤
+弤		dī
+抵		dī, dā̤
+柢		dī
+牴		dī
+觝		dī
+軧		dī
+邸		dī
+酖		tĭng, dăng
+仃		dĭng
+叮		dĭng
+釘		dĭng, déng
+鼎		tīng
+酊		dīng
+頂		dīng, tīng
+鼎		tīng
+痁		diéng
+玷		diéng
+釣		diéu
+弔		diéu
+蛭	질	diĕk, cék
+涉	섭	siĕk, lăk
+蹎		dièng
+沾		ciĕng
+瘨		diĕng
+癲		diĕng
+顚		diĕng
+𩥄		diĕng
+佔		ciĕng, ciéng
+巓		diĕng
+典		diēng, dēng
+點		diēng, dēng
+凋		diĕu
+刁		tiĕu, diĕu
+琱		diĕu
+貂		diĕu
+雕		diĕu, dĕu
+鵰		diĕu
+到		dó̤
+啄	탁	dáuk
+擋		dâung
+多		dŏ̤
+刀		dŏ̤
+忉		dŏ̤
+舠		dŏ̤
+刀刂		dŏ̤
+島「嶋」		dō̤
+倒		dō̤
+搗		dō̤
+擣		dō̤
+禱		dō̤
+墩		dŏng, dŭng
+驐		dŏng
+檔		dŏng, dáung
+璫		dŏng
+當		dŏng, dáung
+襠		dŏng
+鐺		dŏng
+讜		dōng
+黨		dōng
+對		dó̤i
+冬		dĕ̤ng
+堆		dŏi
+揣		chōi
+妒		dó
+妬		dó
+蠹		dó, dū
+督		dók
+篤	독	dók
+頓		dóng, dáung
+凍		dóng, dáe̤ng
+棟		dóng, dáe̤ng
+蝀		dóng
+鍛		tuáng
+端		duăng
+短		duāng, dōi
+裰		duók
+咄		duók
+刴		tuō
+埵		tuō
+朶朵		duō
+耑		cuŏng
+都		dŭ
+闍		dŭ
+堵		dū
+睹		dū
+覩		dū
+賭		dū
+東		dŭng, dĕ̤ng
+懂		dūng
+董		dūng
+搥		tùi
+鎚		tùi
+竺		dé̤ṳk
+楮		cṳ̄
+悳		dáik
+櫈		dáing
+迮		cá
+昝		cá
+帀		cák
+迊		cák
+浹		cák
+讚		cáng
+贊「賛」		cáng
+再		cái
+灶		cáu
+作		cáuk
+咱		că
+篸		chăng
+拶		cāng
+寁		cāng
+哉		căi
+烖		căi
+𦳦		căi
+災灾		căi
+宰		cāi
+漅		càu
+勦剿		càu
+㷮		cău
+糟		cău
+濟		cá̤
+劑		câ̤
+則		cáik
+甑		cáing, sòng
+奏		cáiu
+躋		că̤
+隮		că̤
+齎		că̤
+齏		că̤
+鮆		cā̤
+擠		cā̤
+穧		cā̤
+霽		cā̤
+增		cĕng
+憎		cĕng
+矰		cĕng
+罾		cĕng
+剪		cēng
+翦		cēng, ciēng
+掫		cĕu
+緅		cĕu
+諏		cĕu
+陬		cĕu
+走		cēu
+走		cēu, cāu
+㲺	질	chéh
+積	적	cék
+脊	척	cék
+跡		cék, ciáh
+蹐		cék
+蹟		cék
+迹		cék, ciáh
+𩺀		cék
+即		cék
+卽	즉	cék
+稷		cék
+鯽	즉	cék
+勣		cék
+績	적	cék, cáh
+搢		céng
+瑨		céng
+縉		céng
+進		céng
+晉晋		céng
+僦		cêu
+䅢		dêu
+秭		cī
+姊		cī
+祲		cĭng
+旌		cĭng
+晶		cĭng
+精		cĭng, ciăng
+菁		cĭng
+津		cĭng
+蜻		chĭng
+井		cīng, cāng
+啾		chiŭ
+酒		ciū
+借		ciá, cióh
+嗟		ciă
+罝		ciă
+姐		ciā
+䭕	잠       	ciāng
+仔		giāng, cṳ̄
+穄		cié
+際		cié
+接	접	ciék
+楫		ciék
+癤	절	ciék
+節		ciék, cáik
+箭		ciéng
+薦		ciéng
+濺		ciêng
+醮		ciéu
+呰		ciē
+紫		ciē
+婕		ciĕk
+籛		cièng
+鐫		ciĕng
+煎		ciĕng
+尖		ciĕng
+殲		chiĕng
+瀸		ciĕng
+湔		ciĕng
+箋		chiĕng
+戩		ciēng
+焦「礁」		ciĕu
+椒		ciĕu
+膲		ciĕu
+蕉		ciĕu
+鷦		ciĕu
+燋		ciĕu
+爝		ciók, chiók
+爵	작	ciók
+皭		ciók
+雀	작	chiók, ciáh
+醬		cióng
+戕		chiòng
+將		ciŏng, cióng
+漿		ciŏng
+螿		ciŏng
+獎		ciōng
+蔣		ciōng
+槳㯍		ciōng
+挫		chó̤
+佐		có̤
+澡		chó̤
+竈		có̤, cáu
+藻		chó̤
+躁		só̤
+噈	축	só̤h
+葬塟		cáung
+繅		sŏ̤
+遭		cŏ̤
+左		cō̤
+早		cō̤, cā
+棗		cō̤
+璪		chō̤
+蚤		cō̤, cāu, cā
+𨯳		cŏk, chĕ̤k
+脧		sŏng
+尊		cŏng
+樽		cŏng
+罇		cŏng
+遵		cŏng
+臧		cŏng
+戕		cŏng
+噂		cōng
+撙		cōng
+最		có̤i
+晬		có̤i
+卒	졸	cók
+俊		cóng
+畯		cóng
+餕		cóng
+駿		cóng
+粽		cóng, cáe̤ng
+糉		cóng, cáe̤ng
+㒞		cóng
+醉		cói
+嘴		chói
+纂		cuāng
+租		cŭ
+祖		cū
+組		cū
+鏃	족	cŭk
+宗		cŭng
+椶		cŭng, cĕ̤ng
+鬷	종       	cŭng
+豵		cŭng
+蹤		cŭng
+偬		cūng
+恣		cé̤ṳ
+足	족	cé̤ṳk
+足	족	cé̤ṳk, cé̤ṳ
+蹙		ché̤ṳk
+顣		ché̤ṳk
+踧		sé̤ṳk, dĭk
+縱		cé̤ṳng, cŭng
+鼒		cṳ̀
+滋		cṳ̀, cṳ̆
+鎡		cṳ̀
+鷀		cṳ̀
+孜		cṳ̆
+觜		cṳ̆
+貲		cṳ̆
+訿訾		cṳ̆
+咨		cṳ̆
+姿		cṳ̆
+粢		cṳ̆
+諮		cṳ̆
+資		cṳ̆
+且		cṳ̆, chiā
+子		cṳ̄
+子		cṳ̄, cī
+梓		cṳ̄
+耔		cṳ̄
+塟		cáung
+渴	갈	kák
+乾		găng, gièng
+赶		gāng
+芰		gé
+洎		ké
+忌		gê
+惎		gê
+示		sê, gì
+伎		gê
+妓		gê
+技		gê
+跽		gê
+㘌		kék, kĭh
+佶		gék
+极		ngék
+笈		ngék
+凚		géng
+噤		géng, gêng
+競		gêng
+頸		gêng
+咎		kéu
+裘		géu
+臼		kêu
+柩		kêu
+臼		kêu, kô
+舅		gêu
+舊		gêu, gô
+葵		gì
+逵		gì
+碁		gì
+棋棊		gì
+其		gì
+旗		gì
+淇		gì
+祺		gì
+萁		gì
+騏		gì
+麒		gì
+馗		gì
+旂		gì
+祈		gì
+頎		gì, kōng
+岐		gì, giè
+疧		gì
+芪		gì
+軝		gì
+𩉬		gì
+琦		gì
+碕		gì
+圻		gì
+蘄		gì
+祁		gì
+耆		gì
+奇		gì, kiă, kiĕ
+奇		gì, kiă, kiĕ
+䰇「鬐」		gì
+期		gĭ
+綦		gĭ
+錤		gĭ
+幾		gĭ, gī, gūi
+畿		gĭ
+蟣		gĭ
+崎		kĭ, gì, kié
+及	급	gĭk
+極	극	gĭk
+煢		gìng
+睘		gìng
+檎		kìng
+琴		kìng
+禽		kìng
+芩		kìng
+鉗		kìng, kì, kièng
+勍		gĭng
+擎		gĭng
+檠		gĭng
+鯨		gĭng
+黥		gĭng
+涇		gĭng
+瓊		gīng
+儆		gīng
+瑾		gīng
+鼽		giù
+嶠		giù
+仇		siù
+俅		giù
+厹		giù
+叴		giù
+捄		giù, gṳ̆, géu
+梂		giù
+毬		giù
+求		giù
+球		giù
+璆		giù
+絿		giù
+艽		giù
+賕		giù
+逑		giù
+銶		giù
+頄		giù
+虯		giù, kiù
+觩		giù
+伽		già
+枷		già
+茄		giă, giò
+揵		giăk, gièng
+屐	극	kiăk
+悸		gié
+偈		giék
+碣	갈	giék
+芡		kiéng
+儉		giêng
+轎		giêu
+騎		kiè
+祇		ciĕ, gì
+傑		giĕk
+杰		giĕk
+桀		giĕk
+竭	갈	giĕk
+擒		kièng
+拑		kièng
+箝		kièng
+鈐		kièng
+黔		kièng
+翹		ngièu
+荍		ngièu
+僑		gièu
+喬		gièu
+橋		gièu, giò
+蕎		gièu, giò
+嬌		giĕu
+鷮		giĕu
+蟜		giēu
+麔		giēu
+腱		gióng
+件		iông
+鍵		giông
+健		giông
+劇	극	kiŏk
+噱		kiŏk
+醵		kiŏk
+犍		giòng
+強		giòng, giōng
+𡾰		giōng
+郡		gông
+匱		gôi
+櫃		gôi
+餽		gôi
+饋		gôi
+拐		guāi
+亅		kuók
+亅		kuók
+卷		guóng, guōng
+卷		guóng
+倦		guông
+局	국       	guŏh, huŏh
+跼	국       	guŏh
+權		guòng
+蜷		guòng
+踡		guòng
+顴		guòng
+狂		guòng
+圈		kuŏng
+誆		kuŏng
+捲		guōng
+倔		gŭk
+掘		gŭk
+拳		gùng, guòng
+裙「群羣」		gùng
+窘		kūng
+菌		kūng
+揆		kūi
+窶		lé̤ṳ
+跼		gé̤ṳ
+巨		gé̤ṳ
+拒		gé̤ṳ
+炬		gé̤ṳ, gê̤ṳ
+秬		gé̤ṳ
+詎		gé̤ṳ
+距		gé̤ṳ, gê̤ṳ
+遽		gé̤ṳ
+鉅		gé̤ṳ
+鐻		gé̤ṳ
+具		gê̤ṳ
+埧		gê̤ṳ
+懼		gê̤ṳ
+踘		gé̤ṳk
+近		gê̤ṳng
+僅		gê̤ṳng
+墐		gê̤ṳng
+廑		gê̤ṳng
+殣		gê̤ṳng
+覲		gê̤ṳng
+饉		gê̤ṳng
+共		gê̤ṳng, gâe̤ng, gṳ̆ng
+氍		gṳ̀
+癯		gṳ̀
+瞿		gṳ̀
+臾		ṳ̀
+衢		gṳ̀
+鸜		gṳ̀
+渠		gṳ̀
+璩		gṳ̀
+磲		gṳ̀
+籧		gṳ̀
+蕖		gṳ̀
+蘧		gṳ̀
+劬		kṳ̆
+絇		kṳ̆
+窮		gṳ̀ng
+勤		kṳ̀ng
+懃		kṳ̀ng
+芹		kṳ̀ng
+筇		kṳ̆ng
+蛩		kṳ̆ng
+邛		kṳ̆ng
+蝕	식	sék
+葚		sêng
+實	실	sĭk
+塍		chìng
+繩		sìng
+澠		sìng
+神		sìng
+麝		siâ
+諡		ié
+舌		siĕk
+舌		siĕk
+揲		diĕk, siék
+盾		dōng
+順		sông
+秫		sŭk
+術	술	sŭk
+述	술	sŭk
+船		sùng
+揗		sùng
+漘		sùng
+紃		sùng
+脣		sùng
+抒		tṳ̄
+贖	속	sṳ̆k
+蚱		cá, tá
+榨		cá
+痄		cá
+詐		cá
+鮓		tá
+仄	측       	cáh
+窄	착       	cáh
+扎		cák
+札		cák
+蘸		cáng
+債		cái
+䶥		cà
+柤		că
+樝		că
+渣		că
+皻		că
+簪		căng
+斬		cāng
+琖		cāng
+盞		cāng
+滓		cāi, dāi
+抓		cāu, cuā
+爪爫		cāu
+側	측	cáik, cháik
+嘖		cáik
+幘	책	cáik
+簀		cáik
+責		cáik
+昃	측	cáik
+譖		cáing
+甃		cáiu
+皺		cáiu, náiu
+縐		cáiu
+齋		că̤, căi
+榛		cĕng
+溱		cĕng
+臻		cĕng
+蓁		cĕng
+爭		cĕng, căng
+箏		cĕng
+諍		cĕng, cáing
+鄹		cĕu
+鄒		cĕu
+騶		cĕu
+濈	즙	céh
+戢		cék
+笫		cī
+胏		cī
+祭		cié
+瘵		cié
+櫛	즐	ciék
+壯		cáung
+妝		cŏng
+莊		cŏng
+裝		cŏng
+詛		có
+爪		cuā, cāu
+跧		chuăng
+茁		cuók
+旡		ù
+旡无		ù
+俎		cū
+阻		cū
+倳		cé̤ṳ
+剚		cé̤ṳ
+胾		cé̤ṳ
+捉		ché̤ṳk
+甾		cṳ̆
+緇		cṳ̆
+菹		cṳ̆
+淄		cṳ̆
+價		gá
+嫁		gá
+架		gá
+檟		gá
+稼		gá
+賈		gá, gā, gū
+駕		gá
+割	할	gák
+葛		gák
+蛤		gák
+鴿		gák
+鉀		gák
+夾		gák, gĕk
+袷		gák
+戛		ngák
+秸		ngák
+甲	갑	gák
+蛺	협	gák
+幹		gáng
+榦		gáng
+淦		gáng
+諫		gáng
+監		gáng, găng
+鑑鑒		gáng
+槩槪		kái
+丐		gái
+蓋		gái
+犗		gái
+介		gái
+价		gái
+尬		gái
+戒		gái
+玠		gái
+界		gái
+疥		gái, gá̤
+芥		gái
+誡		gái
+魪		gái
+屆届		gái
+盖		gái
+懈		hâi
+虢		gáik
+聝		gáik
+馘	괵	gáik
+敎「教」		gáu, gá, giĕu
+珓		gáu
+窖		gáu
+酵		gáu
+恔		hâu
+叚		dâung
+佳		gă
+加		gă
+嘉		gă
+家		gă
+猳		gă
+珈		gă
+痂		gă
+葭		gă
+豭		gă
+麚		gă
+假		gā, gá
+斝		gā
+瘕		gā
+韐		hăk
+閘		căk
+澗		gàng
+緘		hàng
+閒		hàng, èng, găng, gáng
+干		găng
+奸		găng
+干		găng
+杆		găng
+玕		găng
+竿		găng
+肝		găng
+甘		găng
+柑		găng
+泔		găng, āng, hâng
+甘		găng
+苷		găng
+姦		găng
+艱		găng
+間		găng, gáng
+粳		găng
+旰		hāng
+秆		gāng
+稈		gāng
+感		gāng
+紺		hāng
+敢		gāng
+橄		gāng
+柬		gāng
+簡		gāng
+垓		găi
+該		găi
+賅		găi
+陔		găi
+偕		găi
+喈		găi
+堦		găi
+皆		găi
+荄		găi
+階		găi, giĕ
+改		gāi
+交		gău
+茭		gău
+蛟		gău
+郊		gău
+鮫		gău
+廨		gá̤, hâi
+漑		kái
+悈		gái
+曁		kái
+穊		kái
+格		gáik, gáh
+兢		káik
+骼		gáik
+革		gáik
+隔		gáik
+膈	격	gáik, káing
+隔		gáik, gáh, găng, găh
+革		gáik
+鬲		gáik
+垢		gáiu, gāu
+姤		gáiu
+媾		gáiu
+彀		gáiu, gáu
+搆		gáiu
+構		gáiu
+覯		gáiu
+購		gáiu
+遘		gáiu
+雊		gáiu
+街		gă̤
+肱		gĕng
+觥		gĕng
+庚		gĕng
+更		gĕng, găng, gáing
+羹		gĕng
+賡		gĕng
+鶊		gĕng
+耕		gĕng
+畎		kēng
+熲		gēng
+亘		gēng
+哽		gēng, gāng
+梗		gēng
+綆		gēng
+骾	경       	gēng
+鯁		gēng
+耿		gēng
+句		gĕu, gău, guó
+溝		gĕu, gău
+篝		gĕu
+轇		gĕu
+枸		gēu
+狗		gēu
+笱		gēu
+耇		gēu
+苟		gēu
+記		gé
+旣		gé
+冀		gé
+懻		gé
+覬		gé, kāi
+驥		gé
+橘	귤	gék
+伋		ngék
+急	급	gék
+汲	급	ngék
+級	급	ngék
+給		gék
+跲		gék
+吃		ngék
+訖		ngék
+棘	극	gék
+殛		gék
+襋	극	gék
+吉	길	gék
+拮		gék
+桔	길	gék
+擊		gék
+激	격	gék
+㦸		gék
+禁		géng, gêng
+敬		géng
+竟		géng
+鏡		géng, giáng
+勁		géng, gêng
+徑		géng
+逕		géng
+廐		kéu
+救		géu
+疚		kéu
+究		géu
+畸		gì
+基		gĭ
+朞		gĭ
+箕		gĭ
+嘰		gĭ
+機		gĭ
+璣		gĭ
+磯		gĭ
+譏		gĭ
+鐖		gĭ
+机		gĭ
+肌		gĭ
+飢		gĭ, gŭi
+庋		gī
+几		gī
+几		gī
+己		gī
+己		gī
+紀		gī
+饑		gī
+枳		cī
+麂		gī
+荆「荊」		gìng
+均		gĭng
+鈞		gĭng
+坰		hĭng
+扃		hĭng, gēng
+駉		hĭng
+甄		ĭng
+金		gĭng
+今		gĭng
+衿		kĭng
+襟		kĭng, kă̤
+金		gĭng
+京		gĭng
+驚		gĭng, giăng
+矜		kĭng
+經		gĭng, giăng
+憬		gīng
+錦		gīng
+境		gīng
+景		gīng
+警		gīng
+謹		gīng
+緊		gīng
+樛		giù
+鳩		kiŭ
+韭		giū
+久		giū
+九		giū, gāu
+灸		giū, gó
+玖		giū
+韭		giū
+糾		giū
+赳		giū
+袈		già
+笳		giă
+跏		giă
+迦		giă
+季		gié
+桂		gié
+寄		gié
+彐		gié
+罽		gié
+彐彑		gié
+繼		gié
+薊		gié
+計		gié
+係		hiê
+袺		giék
+筴		giék
+潔		giék, gáik
+結		giék, gáik
+莢	협	giék
+鋏		giék
+頰	협	giék
+劍「劒」		giéng
+叫		giéu
+噭		giéu
+規		giĕ
+圭		giĕ
+珪		giĕ
+閨		giĕ
+羇		giĕ
+羈		giĕ
+枅		giĕ
+雞「鷄」		giĕ
+雞「鷄」		giĕ
+剞		kiē
+搴		kiĕng
+鹼	감       	giĕng
+尲		giĕng
+堅		giĕng
+幵		giĕng
+肩		giĕng
+兼		giĕng
+縑		giĕng
+蒹		giĕng
+鶼	겸       	giĕng
+弇		iēng
+檢		giēng
+襇		giēng
+繭		giēng
+攪		gièu
+驕		giĕu
+徼		hiĕu, giéu
+梟		hiĕu
+驍		hiĕu
+撟		giēu, giêu
+矯		giēu
+㽱		giēu, giŭ
+狡		giēu
+絞		giēu, gā
+鉸		giēu, gău
+皎		giēu
+皦		giēu
+觖		giók
+潏		giók, ṳ̆k
+钁		kiók
+駃		giók
+玦		giók
+訣		giók
+譎	휼	giók
+鐍		giók
+孑		kiók
+訐		kiók
+屩		giók
+脚	각	giók, gióh
+絹		gióng, géng, giōng
+建		gióng
+鏹	강       	giòng
+涓		giŏng
+睊		giŏng
+蠲		giŏng
+鵑		giŏng
+僵		giŏng
+姜		giŏng
+疆		giŏng, giòng
+橿		giŏng
+殭		giŏng
+疆		giŏng
+薑		giŏng
+䗵		giŏng
+韁		giŏng
+狷		giōng
+獧		giōng
+罥		giōng
+羂		giōng
+謇		giōng
+蹇		giōng
+襁		giōng
+个		gó̤
+個		gó̤
+箇		gó̤
+誥		gó̤
+吿		gó̤
+浩		hô̤
+灝		hô̤
+閣	각       	gó̤h
+斠		gáu
+較		gáu, gáuk
+骨		gáuk
+榾	골	gáuk
+骨		gáuk
+各		gáuk
+桷	각	gáuk
+榷		káuk
+覺		gáuk, gáe̤k
+鋼		gáung
+艮		gáung
+艮		gáung, ngṳ̀ng
+絳		gáung
+腡		lò̤
+哥		gŏ̤
+哿		kŏ̤
+柯		kŏ̤
+歌		gŏ̤
+謌		gŏ̤
+高		gŏ̤
+篙		gŏ̤
+糕		gŏ̤
+餻		gŏ̤
+高		gŏ̤, gèng
+櫜		gŏ̤
+羔		gŏ̤
+膏		gŏ̤
+鼛		gŏ̤
+舸		kō̤
+暠		gō̤
+杲		gō̤
+槀		gō̤
+縞		gō̤
+皜		gō̤
+昆		kŏng
+鯤		kŏng
+鵾		kŏng
+剛		gŏng, kăng
+岡「罁缸」		gŏng
+崗		gŏng
+綱		gŏng
+根		gŏng, gṳ̆ng
+扛		gŏng
+杠		gŏng
+江		gŏng, gĕ̤ng
+釭		gŏng
+豇		gŏng
+釭		gŏng
+崑		kŏng
+講		gōng
+固		gó
+故		gó, gū
+痼		gó
+錮		gó
+顧		gó
+趉		gók
+牿		gók
+穀	곡	gók
+糓		gók
+轂		gók
+梏	곡	gók
+貢		góng
+灨		góng
+贛		góng
+貴		gói
+癸		gói
+媿		kói
+愧		kói
+卦		guá
+挂		guá
+掛		guá, kuá
+褂		guá
+括	괄	guák
+聒		guák
+刮	괄	guák, gáuk
+鴰		guák
+砝		huák
+灌		guáng
+祼		guáng
+貫		guáng
+鑵		guáng
+鸛		guáng
+丱		guáng
+慣		guáng
+摜		guáng
+怪		guái, guâi
+泒		puái
+划		huà, uà
+瓜		guă
+瓜		guă
+騧		uă
+呱		uă
+剮		guā
+寡		guā
+橫		huàng, háing
+冠		guăng, guáng
+官		guăng
+棺		guăng
+觀		guăng, guáng
+倌		guăng
+関	관       	guăng
+關		guăng
+鰥		guăng
+痯		guāng
+盥		kuāng
+筦		guāng
+管		guāng, guōng
+館		guāng
+琯		guāng
+菅		guāng
+乖		guăi
+夬		kuāi
+過		guó
+椁	곽	guóh
+槨	곽       	guóh
+郭	곽       	guóh
+幗		guók
+國	국	guók
+劂		kuók
+蕨	궐	guók
+蟨		kuók
+厥		kuók
+攫		kuók
+矍		kuók
+摑		guók
+膕	괵	guók
+蟈	괵	guók
+趹		guók
+孓		kuók
+眷		guóng
+睠		guóng, guòng
+串		chuóng
+誑		guông
+逛		guông
+檜		guói
+劊		guói
+檜		guói
+澮		guói
+膾		guói
+襘		guói
+鱠		guói
+蹶		guói, kuók
+鱖		guói
+獪		guói
+憒		huôi
+瞶		huôi
+跔		kuò
+戈		kuŏ
+戈		kuŏ
+鍋		guŏ, uŏ
+媧		uŏ
+蝸		uŏ
+果		guō, guōi
+菓		guō
+蜾		guō
+裹		luō
+磺		huòng
+光		guŏng, gŏng
+桄		guŏng
+胱		guŏng
+廣		guōng
+恍		huōng
+礦		kuōng
+鑛		kuōng
+粿		guōi
+姑		gŭ
+孤		gŭ
+柧		gŭ
+沽		gŭ
+罛		gŭ
+蛄		gŭ
+觚		gŭ
+辜		gŭ
+鴣		gŭ
+菰菇		gŭ
+鼓		gū
+估		gū
+古		gū, kŭ
+牯		gū
+鼓		gū
+盬		gū
+瞽		gū
+罟		gū
+羖		gū
+股		gū
+𦙶		gū
+蠱		gū
+詁		gū
+鈷		gū
+鼓		gū
+嘏		gū
+綸		lùng, guăng
+褌		gŭng
+君		gŭng
+軍		gŭng
+攻		gŭng
+工		gŭng
+公		gŭng
+功		gŭng
+工		gŭng, gĕ̤ng
+蚣		gŭng
+衮		gūng
+袞		gūng
+丨		gūng
+丨		gūng
+緄		gūng
+鯀	곤       	gūng
+麕		kūng
+桅		ùi
+㱕		gŭi
+歸		gŭi
+龜		gŭi
+龜		gŭi
+皈		gŭi
+鬼		gūi
+鬼		gūi
+垝		gūi
+詭		gūi, gāu
+匭		gūi
+宄		gūi
+晷		gūi
+簋		gūi
+軌		gūi
+屨		lé̤ṳ
+倨		gé̤ṳ
+据		gé̤ṳ
+據		gé̤ṳ
+鋸		gé̤ṳ
+俱		gê̤ṳ, gṳ̀
+匊		gé̤ṳk
+掬		gé̤ṳk
+菊	국	gé̤ṳk
+鞫		gé̤ṳk
+靳		gé̤ṳng
+槿		gê̤ṳng
+堇		gê̤ṳng, gīng
+鴝		gṳ̀
+拘		gṳ̆
+痀		kṳ̆
+駒		kṳ̆
+居		gṳ̆
+琚		gṳ̆
+裾		gṳ̆
+車		gṳ̆
+車		gṳ̆, chiă
+矩		gṳ̄
+蒟		gṳ̄
+筥		lṳ̄
+舉		gṳ̄
+莒		lṳ̄
+堇		kṳ̀ng, gê̤ṳng
+珢		ngṳ̀ng
+跟		gṳ̆ng
+弓		gṳ̆ng
+宮		gṳ̆ng
+弓		gṳ̆ng
+躬		gṳ̆ng
+斤		gṳ̆ng
+斤		gṳ̆ng
+筋		gṳ̆ng
+巾		gṳ̆ng
+巾		gṳ̆ng
+釿		gṳ̆ng
+供		gṳ̆ng
+恭		gṳ̆ng
+龔		gṳ̆ng, gṳ̄ng
+廾		gṳ̄ng
+廾		gṳ̄ng
+鞏		gṳ̄ng
+栱「&拱?」		gṳ̄ng, gūng
+槓		gáung
+笟「箍」		cáu, ciă
+撻		ták
+闥	달	ták
+漯		ták
+錔	탑	ták
+搭	탑	dák
+搭	탑	dák
+榻		ták
+㯓		ták
+遢		ták
+塔墖		ták
+嘆		táng
+歎		táng
+炭		táng
+態		tái
+太		tái, kák
+汰		tái
+泰		tái
+貸		dâi
+帖	첩	táik
+怗		táik
+貼		táik
+他		tă
+它		tă
+踏		dăk
+䶀		dăk
+䆱		tàng
+蚕		càng, chèng
+嗿		tăng
+探		tăng
+貪		tăng
+聃		dăng
+坦		tāng
+毯		tāng
+菼		tāng
+忐		tāng
+㘆		tăi
+胎		tăi, tŏi
+邰		tăi
+梯		tăi
+替		tá̤
+涕		tá̤
+忒		táik
+慝	특	táik
+透		táiu
+蓧		dâiu
+睼		dà̤
+體		tā̤
+偷		tĕu, tău
+鍮		tĕu
+倜	척	ték
+剔	척	ték
+惕		ték
+趯		ték, iŏk
+踢		ték, chuók
+聽		téng, tiăng
+鮐		tì
+鉆		kì
+詆		dī
+蝪		ĭk
+逖	적	dĭk
+逷		dĭk
+汀		tĭng
+町		tīng
+脡		tīng
+頲	정       	tīng
+狧		liák
+廳		tiăng, tĭng
+剃		tié
+鐵	철	tiék
+餮		tiék
+瑱		diéng
+頫		tiéu, hū
+眺		tiéu
+糶		tiéu
+僣僭		cièng
+天		tiĕng
+添		tiĕng
+㥏		tiēng
+淟		diēng
+腆		diēng
+靦		tiēng
+忝		tiēng
+祧		tiĕu
+唾		tó̤
+套		tó̤
+拓	척	táuk
+橐		táuk
+籜	탁	táuk
+蘀		táuk
+託		táuk
+飥	탁	táuk
+托	탁	táuk, tó̤h
+咷		dò̤
+拖拕		tŏ̤, tuă, tuà
+叨		tŏ̤
+弢		tŏ̤
+慆		tŏ̤
+滔		tŏ̤, dò̤
+絛		tŏ̤
+縚		tŏ̤
+謟		tŏ̤
+韜		tŏ̤
+饕		tŏ̤
+討		tō̤
+沰		tŏk
+鏜		dòng
+湯		tŏng, dâung, táung, siŏng
+呑「吞」		tŏng
+儻		tōng
+魄	백	páe̤k
+𤃶		táe̤ng
+退		tó̤i
+駾		dô̤i
+腿		tōi
+兎「兔」		tó
+吐		tó
+兔		tó
+痛		tóng, tiáng
+彖		tuáng
+妥		tuō
+帑		nù, tōng
+稌		dù
+𢬳	𢬳	tŭh, dŭh
+秃「禿」		tŭk, kŭk
+鵚	독	tŭk
+暾		dŭng
+痌		tŭng
+蓪		tŭng
+通		tŭng, tĕ̤ng
+畽		tūng
+統		tūng
+捅		tūng
+隋		sùi, dô̤, tuō
+推		chŭi, tŏi
+俑		ṳ̄ng
+忑		táik
+柝		táuk
+鈶		dài, ì
+寺		sê
+隰		sék
+燼		cêng
+藎		cêng
+岫		sêu
+袖		sêu, uōng
+汜		gī
+槢		sĭk
+習	습	sĭk
+襲		sĭk
+夕	석	sĭk
+夕	석	sĭk
+席	석	sĭk
+汐	석	sĭk, puóng
+穸	석	sĭk
+蓆		sĭk, chiŏh
+潯		sìng
+燖		sìng
+𡬶尋		sìng
+囚		chiù
+泅		siù
+榭		siâ
+㴬		siâ
+謝		siâ
+像		chiông
+𧰼「象」		chiông
+庠		siòng
+祥		siòng
+翔		siòng
+穗		sói
+燧		sôi
+璲		sôi
+穟		sôi
+襚		sôi
+遂		sôi
+隧		dôi
+汜		huáng
+還		huàng, hèng, dèng, suòng
+篲		suói
+彗		suói
+旋		suòng
+璇		suòng
+璿		suòng
+鏇		suòng
+圓		uòng
+循		sùng
+旬		sùng
+馴		sùng
+巡廵		sùng
+徇		sŭng
+殉		sŭng
+隨		sùi
+嗣		sê̤ṳ
+祀		sê̤ṳ
+耜		sê̤ṳ
+飤		sê̤ṳ
+飼		sê̤ṳ
+似佀		sê̤ṳ
+兕		sê̤ṳ
+序		sê̤ṳ
+緒		sê̤ṳ
+鱮		sê̤ṳ
+叙		sê̤ṳ
+㠘嶼		sê̤ṳ
+敍叙		sê̤ṳ
+訟		sê̤ṳng
+誦		sê̤ṳng
+祠		sṳ̀
+詞		sṳ̀
+辭		sṳ̀
+徐		sṳ̀
+俗		sṳ̆k
+續	속	sṳ̆k
+藚		sṳ̆k
+松		sṳ̀ng
+醆	잔       	cāng
+紙		cāi
+蝃		dá̤
+汁		cáik
+針		cĕng
+鍼		cĕng
+沼		cēu
+志		cé
+痣		cé
+誌		cé
+寘		dé
+忮		cé
+觶		cé
+郅		cé
+至		cé
+摯		cé
+至		cé, gáu
+贄		cé
+鷙		cé
+懥		té
+質		cé, cék
+跖		cék
+蹠		cék
+織	직	cék
+職	직	cék
+識	식	sék, cé
+劕		cék
+桎	질	dék
+鑕		cék
+政		céng
+正		céng, ciáng, cĭng, ciăng
+証		céng
+證		céng
+坻		dì
+之		cĭ
+止		cī
+址		cī
+止		cī
+沚		cī
+芷		cī
+趾		cī
+阯		cī
+只		cī
+咫		cī
+軹		cī
+旨		cī
+㫖		cī
+厎		dī
+指		cī, bī, cāi
+砥		dī
+侄		dĭk
+箴		cĭng
+征		cĭng
+怔		cĭng
+鉦		cĭng
+烝		cĭng
+蒸		cĭng
+帪		cĭng
+眞真		cĭng
+枕		cīng, ciēng, céng
+整		cīng
+拯		cīng
+侲		cīng
+振		cīng
+畛		cīng
+疹		cīng, mē̤ng
+袗		cīng
+賑		cīng
+軫		cīng
+震		cīng
+鬒		cīng
+診		cīng
+舟		ciŭ
+周		ciŭ
+州		ciŭ
+洲		ciŭ
+舟		ciŭ
+賙		ciŭ
+輖		ciŭ
+帚		chiū
+箒		chiū
+摭		ciá
+柘		ciá
+炙		ciá
+蔗		ciá
+鷓		ciá
+隻	척       	ciáh
+遮		ciă
+者		ciā
+赭		ciā
+制		cié
+製		cié
+浙		ciék
+晣晢		ciék, cié
+懾		niék
+襵		niék
+戰		ciéng
+顫		ciéng
+炤		ciéu
+照		ciéu
+詔		ciéu
+呪咒		ciéu, céu
+芝		ciĕ
+支		ciĕ
+巵		ciĕ
+支		ciĕ
+枝		ciĕ, ngâ̤
+梔		ciĕ
+肢		ciĕ
+祗		ciĕ
+脂		ciĕ
+旃		chiĕng
+栴		ciĕng
+饘		ciĕng
+鸇		ciĕng
+氈氊		ciĕng
+占		ciĕng, ciéng
+瞻		ciĕng
+詹		ciĕng
+皽		diēng, dāng
+招		ciĕu
+昭		ciĕu
+釗		chiĕu
+梲	탈	ciók
+斫		chiók
+灼		chiók, diŏk
+禚		chiók
+酌	작	ciók
+瘴		cióng
+障		cióng
+彰		ciŏng
+慞		ciŏng
+樟		ciŏng
+漳		ciŏng
+獐		ciŏng
+璋		ciŏng
+章		ciŏng
+鄣		ciŏng
+麞		ciŏng
+掌		ciōng
+惴		chōi
+炪		chók
+剸		tuàng
+湍		chuăng
+鑄		cuó
+拙	졸	cuók
+贅		cuói
+朱		cuŏ
+珠		cuŏ
+硃		cuŏ
+祩		cuŏ
+專		cuŏng
+甎		cuŏng
+鱄	전       	cuŏng
+磚		cuŏng
+箠		chuòi
+唇		sùng, cĭng
+惇		dŭng
+肫		dŭng
+諄		dŭng
+准		cūng
+準		cūng
+捶		tùi
+隹		chŭi
+錐		chŭi, cáung
+隹		chŭi
+騅		chŭi
+注		cé̤ṳ, cuó
+蛀		cé̤ṳ, céu
+炷		cê̤ṳ
+祝	축	cé̤ṳk
+囑		cé̤ṳk
+燭		cé̤ṳk, cuóh
+矚		cé̤ṳk
+眾「衆」		cé̤ṳng
+侏		tṳ̆, cuŏ
+渚		cṳ̆
+諸		cṳ̆
+主		cṳ̄, cuō
+麈		cṳ̄
+翥		cṳ̄
+煑煮		cṳ̄
+終		cṳ̆ng
+螽		cṳ̆ng
+彸		cṳ̆ng
+忪		cṳ̆ng
+鍾		cṳ̆ng
+鐘		cṳ̆ng
+種		cṳ̄ng, cé̤ṳng
+腫		cṳ̄ng
+踵		cṳ̄ng
+叭		bá, bà̤
+嗎		má, mā, mò̤
+炸		cá
+㑚		nâ
+耙		bâ
+匝「鉔」	잡	cák
+卅		sák
+噠		dák
+囓	설	ngák
+塌	탑	ták
+恝		ngák
+挿		chák
+搨		ták
+撒		sák
+擦		chák, cháe̤
+ҷ		cák
+箚	차	cák
+紥		cák
+𧞪		lák
+轕		gák
+鎉		dák
+鶃		ngák, ngáuk
+冇		páng
+凎		gáng
+癎		gáng
+蛋		dáng, lâung
+𧩙		dáng
+賺		cáng, cuáng
+僈		mâng
+㗖		dâng
+贗		ngâng
+銲		hâng, âng
+饀		âng, hâng
+嘛		mà
+筢		bà
+蔴		mà, muài
+𪘿		cà
+傢		gă
+咖		gă
+垃		lă
+嬤		mă
+揸		că
+𢳛		că, cuă
+查		că
+𣕈		că
+汊		chă
+疤		bă
+𤵌		să
+皶		că
+羓		bă
+吓		ā, à
+拿		nā, niăh
+斚		gā
+氬		ā
+瑪		mā
+虼		gā
+螞		mā
+䠤		dā
+嘜	마	măh
+㔃		căk
+卡		căk
+喇		lăk, lā
+揦		lăk
+𢾩		kăk
+呇		dăk
+爉		lăk
+辣辢		lăk
+劖		càng
+啣		gàng
+啽		ngàng, ngék, kék
+㘅		gàng
+墰		tàng
+庬		màng
+弹		dàng
+ҷ		làng
+罈		tàng
+蝻		nàng
+䗝「蠶蠺」		càng
+蟛		pàng
+𧕽		càng
+𧕴		nàng
+襴		làng
+难	난       	nàng, nâng
+仱		dăng
+刋		kăng
+删「刪」		săng
+单		dăng
+叁		săng
+𠫵		chăng
+叄		săng
+坍		tăng
+尶		găng
+桿		găng
+橺		găng
+澘		săng
+疳		găng
+癱		tăng
+𦕃		dăng
+𦠛		căng
+舢		săng
+葊		ăng
+躭		dăng
+銨	안       	ăng
+鞍		ăng
+𬳯	𬳯      	chăng
+鵪	암       	ăng
+剷		sāng
+𢡖		chāng
+ҷ		cāng
+㭮		cāng
+砍		kāng
+罕䍐		hāng
+趕		gāng
+醓	탐       	tāng
+鬫	함       	hāng
+来		lài, lì
+刣		tài
+呆		ngài
+捱		ngài, ă̤, ngăi
+呆		ngài
+箂		lài
+䑓		dài
+𧵤		cài
+抬		tăi
+腮		săi
+颱		tăi
+䰄		săi
+歹歺		dāi
+廼		nāi
+𣖻		hāi
+歹		dāi
+𤌊		cāi
+𥁐		hāi
+睬		chāi
+䉪		lāi
+刨		bàu
+硇		nàu
+𫥢		dău
+ҷ		dău
+嚆		hău
+㨮		dău, dĕu
+𢼌		bău
+虠		ngău
+蹧		cău
+𨫕		kău
+䰗		kău
+鬮		kău
+嚙		ngāu
+找		cāu
+𥄸		māu
+䖣		cāu
+𠥶		tá̤
+婿		sá̤
+𣚽		tá̤
+㿍		gá̤
+碲		dá̤
+纃		cá̤
+𪖦		tá̤
+価		sâ̤
+ҷ		â̤
+盭		lâ̤
+ҷ		câ̤
+苐		dâ̤
+逓		dâ̤
+哶	마	má̤h
+𨶯	𨶯	ngá̤h
+凑		cháiu
+吊		dáiu, diéu
+𠲿		sáiu
+潄		sáiu
+𥋜		cáiu
+𦸅		káiu
+𧛸		cáiu
+鬦		dáiu
+鬬		dáiu
+瘺瘻		lâiu
+𧌓		pâiu
+妮		nà̤
+䄺		tà̤
+恓		să̤
+斋		că̤
+氥		să̤
+硒		să̤
+𰫕「䭣」		că̤
+賫		că̤
+䭣		că̤
+魨		gă̤
+妳		nā̤
+蓰		sā̤
+蹝		sā̤
+䶩		cā̤
+兙		sĕk
+嘿		mĕk
+戳		cĕk
+瓧		sĕk
+𤻤癧		lĕk, lĭk
+竍		sĕk
+𧍡		cĕk
+霡		mĕk
+爿		bèng
+爿		bèng
+硼		bèng, bè̤ng
+𧬸		dèng
+哼		hĕng
+怎		cĕng
+𢨉		cĕng
+掙		cĕng
+撐		chĕng, tăng, táng
+亙		gēng
+减		gēng
+悻		hēng
+𤱶		kēng
+𬂌		nēng
+謭		cēng
+譾		cēng
+亠		tèu
+亠		tèu
+娄		lèu
+𡞥		hèu
+笤		dèu
+鞗		dèu
+勾		gĕu, gău, gēu
+搜		sĕu
+痚		hĕu
+鈎		gĕu, gău
+颼		sĕu
+餿𩜯		tĕu
+傁		sēu
+溲		sēu, sĕu
+畆		mēu
+畝		mēu, mū
+籒籀		lēu
+〤		sé, sé̤ṳ
+啛		ché
+噐		ké
+汽		ké
+蒂		dé
+𩚉		ché
+⺬示		sê
+俐		lê
+偹		bê
+嫓		bê
+弊		bê
+𡚁		bê
+箆		bê
+蒞		lê
+䦙		sê
+𪏸		nê
+ҷ		bê
+䶑		chê
+喞		cék
+嗶		bék, pék
+媳		sék, sĭng
+煏	픽	bék
+笔		bék
+鎴		sék
+鏭		sék
+𨶑		kék
+𨻶「隙」		kék
+餙		sék
+隲		kék
+鬩		ngék
+鶺		cék
+廕		éng
+椗		déng
+𣩵		béng
+症		céng
+碇		déng
+逬		béng
+䪿		séng
+鬂		béng
+儘		cêng
+剩		sêng, diông
+姙		êng
+㝎		dêng
+恡		lêng
+朎		gêng
+贐		cêng
+躪		lêng
+𩸍	𩸍      	mêng
+嗅		chéu
+㩅		léu
+𣗬		chéu
+溴		chéu
+綉		séu
+銹		séu
+鏽		séu
+寿		sêu
+旧		gêu, gô
+桕		kêu
+釉		êu
+𩋰		dêu
+㖇		ì
+㣲		mì
+柂		ì
+椸		ì
+溦		mì
+𥳳		tì
+𥻵		sì
+䕫		gì
+蜞蜝		gì, kì
+訑		ì
+迤		ì
+魕		gì
+乩		gĭ
+吚		ĭ
+她		ĭ
+屄		bĭ
+敧		kĭ
+熈		hĭ
+𢇁		sĭ
+䓡		dĭ
+哩		lī
+尔		ī
+𡱁屎		chī, sāi
+已		ī
+𢇝		dī
+泲		cī
+浬		lī
+粃		bī
+粎		mī
+耻		tī
+䑛		dī
+𦬊		gī
+鋰		lī
+冖		mĭk
+冖		mĭk
+冪		mĭk
+实		sĭk
+宻		mĭk, mĕk
+廸		dĭk
+㵥		mĭk
+𤃉		lĭk
+矽		sĭk
+諔		cĭk
+鷊		ngĭk
+儿		ìng
+乘		sìng, sêng
+儿		ìng
+凴		bìng
+堘		chìng
+婷		dìng
+帡		bìng
+𢴕		nìng
+瀠		ìng
+籐		dìng
+䋲		sìng
+蔯		dìng
+薐		lìng
+蟳		sìng
+餳		sìng, tòng
+鱘	심       	sìng
+青	청       	chĭng
+乒		pĭng
+声		sĭng, siăng
+㣔		dĭng
+梹		bĭng
+㯽		bĭng
+氷		bĭng
+灯		dĭng, dĕng
+疔		dĭng
+砷		sĭng
+䄄		ĭng
+ҷ		dĭng
+竔		sĭng
+芯		sĭng
+鋅	자       	sĭng
+鍟	성       	sĭng, cĭng
+隂	음       	ĭng
+卺		cīng
+嬸		sīng
+戥		dīng
+昺		bīng
+禀		bīng, līng
+簈		bīng
+鐤	정       	tīng
+頴	영       	īng
+𩵫	𩵫      	cīng
+黾	민       	mīng
+𪔂		tīng
+橱		diù
+滺		iù
+琉		liù
+㽞		liù
+𤲢		liù
+虬		giù
+讐讎		siù
+鈾		iù
+飅		liù
+𩹊		iù
+丢		diŭ, liŭ
+偢		chiŭ
+収		siŭ
+揪		chiŭ, chiù
+𤶀		giŭ
+𥤚		chiŭ
+週		ciŭ
+饈		siŭ
+禸		niū
+禸		iū, niū
+紏		giū
+韮		giū
+㵼		siá
+缷		siá
+藛		siá
+𨀠		chiâ
+𠠁	𠠁	siáh
+𢈈		kiák
+忣		chiák
+𥈊		siák
+腺		siáng
+𣛮		siâng
+捓		ià
+揶		ià
+㭨		ià
+鋣		ià
+俥		chiă, chuŏ
+莗		chiă
+蛼		chiă
+賖賒		siă
+啫		ciā
+媎		ciā
+ҷ		siā
+炧		siā
+𥷒	𥷒	liăh
+䥪	현	siăh
+𠰏		ciăk, ciák
+𤿷		kiăk
+捵		tiāng
+ҷ		liāng
+𫝑勢		sié
+卋		sié
+屭		hié
+戱		hié
+旘		chié
+栨		chié
+𦠉		ié
+俤		diê
+卩㔾		ciék
+刧刦「劫」		giék
+𠢪		piék
+卩㔾		ciék
+㧙		biék
+㨳		giék
+窃		chiék
+絏		siék
+ҷ		ciék
+鉄		tiék
+𢧐		ciéng
+搧		siéng
+牮		ciéng
+ҷ		chiéng, siĕng
+謆		siéng
+騙		siéng
+灔		iêng
+煉		liêng
+蘝		liêng
+蜔		diêng
+豓		iêng
+騐	험       	ngiêng
+鱔鱓		siêng
+麪		miêng
+佬		liéu, lâu
+呌		giéu
+咲		chiéu
+𪅎		iêu, ièu
+伲		niè, niê
+厘		liè
+㩗		hiè
+箎		diè
+𥻿		liè
+觽		hiè
+𩸞		giè
+㓟		miĕ, piĕ
+砒		piĕ
+𥡴		kiĕ, kiē
+扯		chiē
+偼		ciĕk
+別		biĕk, biék
+叠		diĕk, tăk
+揑捏		niĕk
+𣵀		niĕk
+𥈤		ciĕk
+碟		diĕk
+脇脅		hiĕk
+艓		diĕk
+蘖		ngiĕk
+蠘		chiĕk
+輙		diĕk
+鎳		ngiĕk
+鐷		iĕk
+𥂁		sièng
+墘		gièng
+奩		lièng
+𢅖		lièng
+㢘		lièng
+纒		dièng
+腁		bièng
+臁		lièng
+䖍		gièng
+𬠖		nièng
+贒		hièng
+騈		bièng
+ҷ		tièng
+𢐹		ciĕng
+毡		ciĕng
+簽		chiĕng
+籖		chiĕng
+ҷ		chiĕng
+蚒		iĕng
+䘂		chiĕng
+豣		giĕng
+靝		tiĕng
+餂	첨       	diĕng, tiēng
+魙	참       	ciĕng
+兗		iēng
+㶑		liēng
+点		diēng
+碘		diēng
+舔		tiēng
+襝		liēng
+覥𧡝		tiēng
+鋧	현       	hiēng
+顕	현       	hiēng
+徭		ièu
+瞧		cièu
+錨		mièu
+齠		sièu
+𠛪		tiĕu
+吆		iĕu
+啋		hiĕu
+ҷ		tiĕu
+撬		kiĕu, chiĕu
+滮		biĕu
+瀟		siĕu
+蠨		siĕu
+飇		biĕu
+婊		biēu
+餃		giēu
+拽		iô
+曳		iô
+蚋		iô
+呎	척	chióh
+决		giók
+𧥎		giók
+鴃		giók
+鵙		giók
+毽		gióng
+献		hióng
+賬		dióng
+喨		liông
+嚷		iông
+晾		liông
+輛		liông
+㵸	약	iŏh
+𥚗	𥚗	iŏh
+龥	유	iŏh
+嫦		siòng
+艢		chiòng
+鱨	상       	siòng
+娼		chiŏng
+嫜		ciŏng
+晅		hiŏng
+䊢		ciŏng
+羗		giŏng
+蘐		hiŏng
+謪		siŏng
+両		liōng
+倆		liōng
+响		hiōng
+抰		iōng
+晌		hiōng
+鞝	장       	ciōng, chiông
+鮝		siōng
+伓		ng
+做		có̤
+𤀀		ó̤
+烤		kó̤
+耗		hó̤
+啊		ô̤
+𤶁		lô̤
+皥		hô̤
+糯		nô̤
+𨫼		ngô̤
+乇	탁	nó̤h
+擱	각	gó̤h
+ҷ		nò̤
+𠔠		lò̤
+劳		lò̤
+嘷		hò̤
+囂		ngò̤
+ҷ		ngò̤
+廒		ngò̤
+𣑯桃		tò̤
+淘		dò̤
+𣸌		kò̤
+璈		ngò̤
+㾸		gò̤
+翱		ngò̤
+蘑		mò̤
+蠔		hò̤
+䜊		cò̤
+迯		dò̤
+醄		dò̤
+鋾		dò̤
+鴕		dò̤
+屙		ŏ̤
+槹		gŏ̤
+炣		kŏ̤, ŏ̤
+爊		ŏ̤
+牠		tŏ̤
+𥇇		sŏ̤
+皐		gŏ̤
+菠		bŏ̤, puŏ
+ҷ		gŏ̤
+𦼸薅		gŏ̤, hău
+ҷ		pŏ̤
+嫐		nō̤
+尀		pō̤
+拷		kō̤
+攞		lō̤
+枣		cō̤
+𬊳		chō̤
+瑙		nō̤
+稿		gō̤
+䇭		lō̤
+藁		gō̤
+鉑	박	bŏ̤h
+𠊲		dŏk
+吶		nŏk, năk
+咯		lŏk
+喏		nŏk
+斈		hŏk
+𥩾		pŏk
+蕚		ngŏk
+㥬		bòng
+攮		nòng, nōng
+𣆯		òng
+膛		dòng
+饄	당       	dòng
+䭚	당       	chòng
+乓		pŏng
+䘮		sŏng, sáung
+嗆		chŏng
+帮		bŏng
+幇		bŏng
+当		dŏng
+牂		cŏng
+牕		chŏng
+礵		sŏng
+粧		cŏng
+罡		gŏng
+艙		chŏng
+賍		cŏng
+贜		cŏng
+鞺	당       	tŏng
+倘		tōng
+党		dōng
+挷		bōng
+㮄		bōng
+狠		hōng, hēng
+綁		bōng, buōng
+莾莽		mōng
+蟒		mōng
+𧜛		lōng
+𧫆		dōng
+鑽		cōng, cuāng
+ҷ		cháe̤
+𠟶		táe̤k
+摔		sáe̤k
+𦜍		páe̤ng
+𦁧		mâe̤ng
+对		dó̤i
+兌兑		dô̤i, dó̤i
+馿		lè̤
+𠆧		nè̤ng
+双		sĕ̤ng
+蔥		chĕ̤ng
+𩦲		cĕ̤ng
+擂		lòi, lô̤i
+頹		dòi
+樶		lŏi
+ҷ		sŏi
+𠰍		dó
+咐		hó
+愫		só
+数		só
+𣶉		hó, hô
+溯		só
+蠧		dó, dū
+褲		kó
+仅		bô
+媍		hô
+沍		hô
+祔		hô
+鏴		lô
+䘏		sók
+𢺴		ók
+甪		lók
+簌		sók
+䘏		sók
+觫		sók
+𩊊		hók
+齣		chók
+噸		dóng
+搵		óng
+梦		móng
+橓		sóng
+睃		cóng
+ҷ		dóng
+䭰	봉       	póng
+燜		mông
+閏		nông
+韵		ông
+𪔦		dông
+𠡒		dói
+繸		sói
+翆		chói
+彙		lôi
+泪		lôi
+猬		ôi
+礈		tôi
+𨗉		sôi
+𦝩		ôi
+膵		côi
+𩔗		lôi
+画		uâ
+𦘚		uâ
+𧲇	𧲇	uáh
+挖		uák
+潑		puák, piák
+珐		huák
+琺		huák
+膃		uák
+醱		puák
+攛		chuáng
+煅		tuáng
+盼		puáng
+𥍬		chuáng
+礶		guáng
+罐		guáng
+腵		tuáng
+乱		luâng, lâung
+卍		uâng
+秚		buâng
+汖		puái
+筷		kuái
+𣩹		huâi
+嘩		huà
+搲		uă
+蘤「花」		huă
+耍		suā
+𣢯		guăk
+ҷ		uăk
+圝		luàng
+胖		buàng
+𨃞		buàng
+搬		buăng
+攢		cuăng
+瘝		guăng
+覌		guăng, guáng
+𨶹		guăng, guŏng
+飡		chuăng
+𢘴		luāng
+𬋩		guāng
+碗		uāng
+纘		cuāng
+舘		guāng
+怀		huài
+柺		guāi
+舖		puó
+𠿛		luô
+悞		nguô
+暯		muô, muò
+烛	촉	cuóh
+鞟	곽	guóh
+囯		guók
+囫		huók
+埓		luók
+橛	궐	kuók, kuŏk
+獗		kuók
+券		guóng
+𠍒		muóng
+𢍕		guóng
+飰	반       	buông
+梖		buói
+𦮷		buói
+蜕		suói
+褙		buói
+軰		buói
+䯻		guói
+焙		buôi
+摹		muò
+𩄻		muò
+撾		kuŏ
+㬍		buŏ
+萵		uŏ
+伙		huō, huōi
+𡚸		muō
+𡜮		nguō
+㰐		tuō
+伙		huō, huōi
+䋠		buō
+躱		duō, duô
+𣁷	𣁷	luŏh
+卼		uŏk
+矱		huŏk
+粵		uŏk
+荸		buŏk
+ҷ		uŏk
+鋍		buŏk
+亾		uòng
+們		muòng
+惓		guòng
+楻		kuòng
+洤		cuòng
+漩		suòng
+龿		uòng
+螈		nguòng
+𡊮		nguòng
+鰉	황       	huòng
+尢𡯂尤		uŏng
+尢		uŏng
+尩		uŏng
+㤺		huŏng
+謊		huŏng
+銧	광       	guŏng
+逺		uōng, uông, huông
+囘		huòi
+廻		huòi
+痐		huòi
+蛔		huòi
+賠		buòi
+霉		muòi
+喂		uŏi
+胚		puŏi
+龡		chuŏi
+㧩		buōi
+𨅠		kuōi
+伮		nù
+图		dù
+圗		dù
+𡍼		dù
+楜		hù
+炉		lù
+牾		ngù
+蝴		hù
+衚		hù
+鬍		hù
+𪈒		lù
+甦		sŭ
+砆		hŭ
+篐		kŭ
+骷		gŭ
+䴸		hŭ
+㑄		ū
+捬		ū
+爼		cū
+䀇		gū
+釷		tū
+𠏹		hŭk
+凟		dŭk
+𬌏		dŭk
+鉬		mŭk
+塳		pùng
+幩		hùng
+樷		cùng
+靀	몽       	mùng
+鬔	봉       	pùng
+魰	문       	ùng
+儚		mŭng
+兝		hŭng
+吩		hŭng
+嗡		ŭng
+囱		chŭng
+悤		chŭng
+棕		cŭng, cĕ̤ng
+熅		ŭng
+狥		sŭng
+璁		chŭng
+瓰		hŭng
+瘋		hŭng
+瘟		ŭng
+瘟		ŭng
+竕		hŭng
+蔒		hŭng
+踪		cŭng
+鰆	춘       	chŭng
+傯		cūng
+㔼		cūng
+塜		tūng
+壟		lūng
+媼		ūng
+𢤦		dūng
+𢧔		chūng
+捆		kūng
+摠		cūng
+栒		sūng
+榫		cūng
+滚		gūng
+滾		gūng
+𤫬		pūng
+睶		chūng
+稛		kūng
+𥡷		ūng
+綑		kūng
+總		cūng
+脗		ūng
+躉		dūng
+鬨		hūng
+埀		sùi
+棰		tùi
+縲		lùi
+蔂		lùi
+癐		ŭi
+ҷ		hŭi
+𬺞		gŭi
+䛼		hūi
+覷覰		ché̤ṳ
+𧶽		sé̤ṳ
+娰		sê̤ṳ
+惧		gê̤ṳ
+㴻		sê̤ṳ
+濾		lê̤ṳ
+𧭜		lê̤ṳ
+䜿		sê̤ṳ, kié
+𩗗		gê̤ṳ, bó̤
+颶		gê̤ṳ, bó̤
+喐	욱	é̤ṳh
+勖朂		hé̤ṳk
+搐		hé̤ṳk
+ҷ		dé̤ṳk
+粬		ké̤ṳk
+ҷ		gé̤ṳk
+齆		é̤ṳng
+茲		cṳ̀
+𤛏		chṳ̀
+茲		cṳ̀
+蠕		ṳ̀
+辞		sṳ̀
+冔		hṳ̆
+厮		sṳ̆
+湏		sṳ̆
+潴		dṳ̆
+祛		kṳ̆
+朐		kṳ̆
+菑		cṳ̆, căi
+虛		hṳ̆
+趋		chṳ̆
+趦		chṳ̆
+錙		cṳ̆
+湏須		sṳ̆
+髭		cṳ̆
+㪯		gṳ̄
+癒		ṳ̄
+簴		gṳ̄
+鋁		lṳ̄
+䑕		chṳ̄
+淥		lṳ̆k
+䧡	용       	ṳ̀ng
+冲		chṳ̆ng
+㐫		hṳ̆ng
+盺		hṳ̆ng
+胸胷		hṳ̆ng
+臃		ṳ̆ng
+觔		gṳ̆ng
+踴		ṳ̆ng
+𨠯		hṳ̆ng
+𠃔		ṳ̄ng
+檃		ṳ̄ng
+煄		cṳ̄ng
+癮		ṳ̄ng, ngiéng
+阭	윤       	ṳ̄ng
+隠	은       	ṳ̄ng, ūng
+仈		báik
+儎		cái, sâi
+兡		báik
+噯		ái
+𡄙		cáik
+墍		kái
+尅		káik
+𢃄		dái
+廹		páik, páe̤k
+忲		tái
+扼		áik
+掯		káing
+晒		sái
+氪		káik
+𤑷		áing
+礚		gái
+竡		báik
+茦		cháik, chié
+蚧		gái
+譅		sáik
+踗		náing
+軛		áik
+鈣		gái
+鍘		cáik
+鑉		gái
+阨		áik
+𠕆		dâing
+氦		hâi
+玳		dâi
+碍		ngâi
+錳	맹       	mâing
+靛		dâing
+壳		káuk, káe̤k
+匟		káung
+吋		cháung
+㩁		káuk
+搠		sáuk
+㫻		láung
+𣚇		páu, pâu
+瘷		sáu
+𥄹		báu
+硣		gáu
+䌇		sáuk
+艄		sáu
+褪		táung
+銌	존       	cáung
+𩵳		háu
+傚		hâu
+掽		pâung
+斆		hâu
+歞		ngâung
+痘		dâu
+𥮕		âung
+縀緞		dâung
+臟		câung
+
+`;
+
+    /**
+     * 2. 한중일(CJK) 정체·간체·이체자 정규화 그룹 및 보완 독음 테이블
+     */
+    const CJK_NORMALIZATION_GROUPS = [
+      ["茶", "㳠"],
+      ["福"],
+      ["州"],
+      ["話", "话"],
+      ["義", "义"],
+      ["學", "学"],
+      ["進", "进"],
+      ["則", "则"],
+      ["退"],
+      ["水"],
+      ["舟"],
+      ["之"],
+      ["無", "无"],
+      ["國", "国"],
+      ["語", "语"],
+      ["漢", "汉"],
+      ["字"],
+      ["閩", "闽"],
+      ["東", "东"],
+      ["說", "说"],
+      ["讀", "读"],
+      ["書", "书"],
+      ["會", "会"],
+      ["來", "来"],
+      ["對", "对"],
+      ["開", "开"],
+      ["關", "关"],
+      ["門", "门"],
+      ["問", "问"],
+      ["間", "间"],
+      ["時", "时"],
+      ["見", "见"],
+      ["貝", "贝"],
+      ["長", "长"],
+      ["車", "车"],
+      ["馬", "马"],
+      ["魚", "鱼"],
+      ["鳥", "鸟"],
+      ["風", "风"],
+      ["雲", "云"],
+      ["電", "电"],
+      ["龍", "龙"],
+      ["龜", "龟"],
+      ["齊", "齐"],
+      ["齒", "齿"],
+      ["歲", "岁"],
+      ["禮", "礼"],
+      ["體", "体"],
+      ["萬", "万"],
+      ["與", "与"],
+      ["為", "爲", "为"],
+      ["裏", "裡", "里"],
+      ["臺", "台"],
+      ["麵", "面"],
+      ["後", "后"],
+      ["發", "发"],
+      ["髮"],
+      ["複", "復", "复"],
+      ["曆", "歷", "历"],
+      ["鍾", "鐘", "钟"],
+      ["範", "范"],
+      ["廣", "广"],
+      ["廠", "厂"],
+      ["廳", "厅"],
+      ["衛", "衞", "卫"],
+      ["藝", "艺"],
+      ["藥", "药"],
+      ["蘇", "蘓", "苏"],
+      ["葉", "叶"],
+      ["號", "号"],
+      ["衆", "眾", "众"],
+      ["寶", "寳", "宝"],
+      ["實", "实"],
+      ["審", "审"],
+      ["寫", "写"],
+      ["專", "专"],
+      ["將", "将"],
+      ["尋", "寻"],
+      ["導", "导"],
+      ["應", "应"],
+      ["懷", "怀"],
+      ["戀", "恋"],
+      ["戰", "战"],
+      ["戲", "戏"],
+      ["戶", "户"],
+      ["報", "报"],
+      ["聲", "声"],
+      ["聽", "听"],
+      ["舊", "旧"],
+      ["舉", "举"],
+      ["興", "兴"],
+      ["華", "华"],
+      ["處", "处"],
+      ["虜", "虏"],
+      ["親", "亲"],
+      ["觀", "观"],
+      ["觸", "触"],
+      ["計", "计"],
+      ["訓", "训"],
+      ["記", "记"],
+      ["設", "设"],
+      ["許", "许"],
+      ["詞", "词"],
+      ["試", "试"],
+      ["詩", "诗"],
+      ["誠", "诚"],
+      ["誤", "误"],
+      ["誰", "谁"],
+      ["課", "课"],
+      ["調", "调"],
+      ["談", "谈"],
+      ["請", "请"],
+      ["論", "论"],
+      ["諸", "诸"],
+      ["諾", "诺"],
+      ["講", "讲"],
+      ["謝", "谢"],
+      ["謹", "谨"],
+      ["證", "证"],
+      ["識", "识"],
+      ["譯", "译"],
+      ["議", "议"],
+      ["護", "护"],
+      ["變", "变"],
+      ["讓", "让"],
+      ["讚", "赞"],
+      ["貧", "贫"],
+      ["貨", "货"],
+      ["貪", "贪"],
+      ["貫", "贯"],
+      ["責", "责"],
+      ["貴", "贵"],
+      ["買", "买"],
+      ["賣", "卖"],
+      ["費"],
+      ["貼", "贴"],
+      ["貿", "贸"],
+      ["賀", "贺"],
+      ["資", "资"],
+      ["賞", "赏"],
+      ["賢", "贤"],
+      ["質", "质"],
+      ["賴", "頼", "赖"],
+      ["購", "购"],
+      ["賽", "赛"],
+      ["贈", "赠"],
+      ["贏", "赢"],
+      ["趙", "赵"],
+      ["趕", "赶"],
+      ["路"],
+      ["身"],
+      ["轉", "转"],
+      ["農", "农"],
+      ["迎"],
+      ["近"],
+      ["還", "还"],
+      ["這", "这"],
+      ["通"],
+      ["連", "连"],
+      ["週", "周"],
+      ["道"],
+      ["達", "达"],
+      ["違", "违"],
+      ["遙", "遥"],
+      ["遠", "远"],
+      ["適", "适"],
+      ["選", "选"],
+      ["遺", "遗"],
+      ["避"],
+      ["邊", "边"],
+      ["部"],
+      ["都"],
+      ["鄉", "乡"],
+      ["酒"],
+      ["醫", "医"],
+      ["野"],
+      ["量"],
+      ["金"],
+      ["銀", "银"],
+      ["銅", "铜"],
+      ["銘", "铭"],
+      ["銳", "锐"],
+      ["錯", "错"],
+      ["錢", "钱"],
+      ["錦", "锦"],
+      ["錫", "锡"],
+      ["鎮", "镇"],
+      ["鏡", "镜"],
+      ["鐵", "铁"],
+      ["鑒", "鑑", "鉴"],
+      ["閉", "闭"],
+      ["閒", "閑", "闲"],
+      ["閣", "阁"],
+      ["閱", "阅"],
+      ["防"],
+      ["陽", "阳"],
+      ["陰", "阴"],
+      ["陣", "阵"],
+      ["除"],
+      ["陳", "陈"],
+      ["陸", "陆"],
+      ["陶"],
+      ["陷"],
+      ["隨", "随"],
+      ["隱", "隐"],
+      ["難", "难"],
+      ["雨"],
+      ["雪"],
+      ["零"],
+      ["雷"],
+      ["需"],
+      ["震"],
+      ["露"],
+      ["霸"],
+      ["靈", "灵"],
+      ["青"],
+      ["靜", "静"],
+      ["非"],
+      ["面"],
+      ["革"],
+      ["音"],
+      ["韻", "韵"],
+      ["響", "响"],
+      ["頁", "页"],
+      ["頂", "顶"],
+      ["項", "项"],
+      ["順", "顺"],
+      ["須", "须"],
+      ["預", "预"],
+      ["領", "领"],
+      ["頭", "头"],
+      ["題", "题"],
+      ["額", "额"],
+      ["顏", "颜"],
+      ["願", "愿"],
+      ["類", "类"],
+      ["顧", "顾"],
+      ["顯", "显"],
+      ["飄", "飘"],
+      ["飛", "飞"],
+      ["食"],
+      ["飯", "饭"],
+      ["飲", "饮"]
+    ];
+
+    const EXTRA_VARIANT_PAIRS = [
+      ["福", "hók"],
+      ["州", "ciŭ"],
+      ["話", "uâ"],
+      ["義", "ngiê"],
+      ["學", "hŏk"],
+      ["進", "céng"],
+      ["則", "cáik"],
+      ["退", "tói"],
+      ["水", "cūi"],
+      ["舟", "ciŭ"],
+      ["之", "cĭ"],
+      ["無", "mò̤", "ù"],
+      ["國", "guók"],
+      ["語", "ngṳ̄"],
+      ["漢", "háng"],
+      ["字", "cê"],
+      ["閩", "mìng"],
+      ["東", "dĕ̤ng"],
+      ["說", "suók", "suói", "iŏk"],
+      ["讀", "tŭk", "tĕ̤k", "dâiu"],
+      ["書", "cṳ̆"],
+      ["會", "huôi", "guói"],
+      ["來", "lài", "lì"],
+      ["對", "dó̤i"],
+      ["開", "kăi"],
+      ["關", "guăng"],
+      ["門", "muòng"],
+      ["問", "ông"],
+      ["間", "găng"],
+      ["時", "sì"],
+      ["見", "giéng", "hiêng"],
+      ["貝", "buói"],
+      ["長", "diōng", "dòng"],
+      ["車", "chiă", "gṳ̆"],
+      ["馬", "mā"],
+      ["魚", "ngṳ̀"],
+      ["鳥", "diēu"],
+      ["風", "hŭng"],
+      ["雲", "ùng", "hùng"],
+      ["電", "diêng"],
+      ["龍", "lṳ̀ng", "lèng", "liék", "liòng"],
+      ["龜", "gŭi"],
+      ["齊", "cà̤", "căi", "cṳ̆"],
+      ["齒", "chī", "kī", "ngāi"],
+      ["歲", "suói", "huói"],
+      ["禮", "lā̤"],
+      ["體", "tā̤"],
+      ["萬", "uâng"],
+      ["與", "ṳ̄", "ṳ̀", "ê̤ṳ"],
+      ["為", "ùi", "ôi"],
+      ["裏", "lī", "diē"],
+      ["臺", "dài"],
+      ["麵", "miêng"],
+      ["後", "hâiu", "âu", "â"],
+      ["發", "huák"],
+      ["髮", "huák", "huók"],
+      ["複", "hók"],
+      ["復", "hŭk"],
+      ["曆", "lĭk"],
+      ["鍾", "cṳ̆ng"],
+      ["範", "huâng"],
+      ["廣", "guōng"],
+      ["廠", "chiōng"],
+      ["廳", "tiăng"],
+      ["衛", "uôi"],
+      ["藝", "ngiê"],
+      ["藥", "iŏh"],
+      ["蘇", "sŭ"],
+      ["葉", "iĕk", "niŏh"],
+      ["叶", "hiĕk", "iĕk", "niŏh"],
+      ["號", "hô̤"],
+      ["衆", "cé̤ṳng"],
+      ["寶", "bō̤"],
+      ["實", "sĭk"],
+      ["審", "sīng"],
+      ["寫", "siā"],
+      ["專", "ciŏng"],
+      ["將", "ciŏng", "cióng"],
+      ["尋", "sìng"],
+      ["導", "dô̤"],
+      ["應", "éng", "ĭng"],
+      ["懷", "huài"],
+      ["戀", "luông"],
+      ["戰", "ciéng"],
+      ["戲", "hié"],
+      ["戶", "hô"],
+      ["報", "bó̤"],
+      ["聲", "sĭng", "siăng"],
+      ["聽", "tiăng", "tĭng"],
+      ["舊", "gêu"],
+      ["舉", "gṳ̄"],
+      ["興", "hĭng", "héng"],
+      ["華", "huà"],
+      ["處", "ché̤ṳ", "chṳ̄"],
+      ["虜", "luō"],
+      ["親", "chĭng"],
+      ["觀", "guăng", "guáng"],
+      ["觸", "ché̤ṳk"],
+      ["計", "gié"],
+      ["訓", "hóng"],
+      ["記", "gé"],
+      ["設", "siék"],
+      ["許", "hṳ̄"],
+      ["詞", "sṳ̀"],
+      ["試", "ché"],
+      ["詩", "sĭ"],
+      ["誠", "sìng"],
+      ["誤", "ngô"],
+      ["誰", "sùi"],
+      ["課", "kuó"],
+      ["調", "dièu", "diêu"],
+      ["談", "dàng"],
+      ["請", "chīng", "chiāng"],
+      ["論", "lâung"],
+      ["諸", "cṳ̆"],
+      ["諾", "nŏk"],
+      ["講", "gōng"],
+      ["謝", "siâ"],
+      ["謹", "gīng"],
+      ["證", "céng"],
+      ["識", "sék"],
+      ["譯", "ĭk"],
+      ["議", "ngiê"],
+      ["護", "hô"],
+      ["變", "biéng"],
+      ["讓", "iông", "niông"],
+      ["讚", "cáng"],
+      ["貧", "bìng"],
+      ["貨", "huó"],
+      ["貪", "tăng"],
+      ["貫", "guáng"],
+      ["責", "cáik"],
+      ["貴", "gói"],
+      ["買", "mā̤"],
+      ["賣", "mâ̤"],
+      ["費", "hié", "bé"],
+      ["貼", "táik"],
+      ["貿", "mâiu"],
+      ["賀", "hô̤"],
+      ["資", "cṳ̆"],
+      ["賞", "siōng"],
+      ["賢", "hièng"],
+      ["質", "cék"],
+      ["賴", "lâi"],
+      ["購", "gáiu"],
+      ["賽", "suói"],
+      ["贈", "câing"],
+      ["贏", "ìng", "iàng"],
+      ["趙", "diêu"],
+      ["趕", "gāng"],
+      ["路", "lô̤", "duô"],
+      ["身", "sĭng"],
+      ["轉", "diōng", "duōng"],
+      ["農", "nùng"],
+      ["迎", "ngìng"],
+      ["近", "gê̤ṳng"],
+      ["還", "huàng", "hèng"],
+      ["這", "cuòi"],
+      ["通", "tŭng"],
+      ["連", "lièng"],
+      ["週", "ciŭ"],
+      ["道", "dô̤", "dò̤"],
+      ["達", "dăk", "dák"],
+      ["違", "ùi"],
+      ["遙", "ièu"],
+      ["遠", "uōng", "uông", "huông"],
+      ["適", "sék"],
+      ["選", "sōng"],
+      ["遺", "mì", "mê"],
+      ["避", "biê"],
+      ["邊", "biĕng", "bĕng"],
+      ["部", "buô"],
+      ["都", "dŭ"],
+      ["鄉", "hiŏng"],
+      ["酒", "ciū"],
+      ["醫", "ĭ", "muŏk"],
+      ["野", "iā"],
+      ["量", "liông", "liòng"],
+      ["金", "gĭng"],
+      ["銀", "ngṳ̀ng"],
+      ["銅", "dè̤ng"],
+      ["銘", "mìng"],
+      ["銳", "iô"],
+      ["錯", "chó̤"],
+      ["錢", "cièng"],
+      ["錦", "gīng"],
+      ["錫", "sék"],
+      ["鎮", "déng"],
+      ["鏡", "giáng"],
+      ["鐵", "tiék"],
+      ["鑒", "gáng"],
+      ["閉", "biê"],
+      ["閒", "hàng"],
+      ["閣", "gó̤h"],
+      ["閱", "iók"],
+      ["防", "huòng"],
+      ["陽", "iòng"],
+      ["陰", "ĭng", "ĕng"],
+      ["陣", "dêng"],
+      ["除", "dṳ̀"],
+      ["陳", "dìng"],
+      ["陸", "lṳ̆k", "lĕ̤k"],
+      ["陶", "dò̤", "ièu"],
+      ["陷", "hâng"],
+      ["隨", "sùi"],
+      ["隱", "ūng"],
+      ["難", "nàng", "nâng"],
+      ["雨", "ṳ̄", "ê̤ṳ"],
+      ["雪", "suók"],
+      ["雲", "hùng"],
+      ["零", "lìng"],
+      ["雷", "lòi", "lài"],
+      ["需", "sṳ̆", "ṳ̀"],
+      ["震", "céng"],
+      ["露", "ló"],
+      ["霸", "bá"],
+      ["靈", "lìng"],
+      ["青", "chĭng", "chăng"],
+      ["靜", "cêng"],
+      ["非", "hĭ"],
+      ["面", "miêng"],
+      ["革", "gáik"],
+      ["音", "ĭng"],
+      ["韻", "ông"],
+      ["響", "hiōng"],
+      ["頁", "hiĕk", "hiăk"],
+      ["頂", "dīng"],
+      ["項", "hâung"],
+      ["順", "sông"],
+      ["須", "sṳ̆"],
+      ["預", "ê̤ṳ"],
+      ["領", "līng", "liāng"],
+      ["頭", "tèu", "tàu"],
+      ["題", "dà̤"],
+      ["額", "ngiăh"],
+      ["顏", "ngàng"],
+      ["願", "nguông"],
+      ["類", "lôi"],
+      ["顧", "gó"],
+      ["顯", "hiēng"],
+      ["飄", "piĕu"],
+      ["飛", "hĭ"],
+      ["食", "sĭk", "sê̤ṳ", "siăh"],
+      ["飯", "huáng", "huông"],
+      ["飲", "īng"]
+    ];
+
+    const charDict = new Map();          // char -> { ownReadings: Set<string>, readings: Set<string>, variants: Set<string>, hasVariantLink: boolean }
+    const variantGroups = new Map();     // char -> Set<string> (동일 자형군)
+    const canonicalCharMap = new Map();  // char -> canonicalChar (정규화 대표자형)
+
+    // 동일 자형군(정체·간체·이체자)의 모든 구성원을 양방향으로 연결해 등록
+    function registerVariantGroup(chars) {
+      if (!Array.isArray(chars) || chars.length < 2) return;
+      const normalizedMembers = Array.from(
+        new Set(chars.map(c => (c || "").normalize("NFKC")).filter(Boolean))
+      );
+      if (normalizedMembers.length < 2) return;
+
+      const merged = new Set(normalizedMembers);
+      for (const m of normalizedMembers) {
+        const existing = variantGroups.get(m);
+        if (existing) {
+          for (const prev of existing) merged.add(prev);
+        }
+      }
+      for (const m of merged) {
+        variantGroups.set(m, merged);
+      }
+    }
+
+    // 한중일(CJK) 호환 한자 및 정규화 군 기반 대표자형 귀속 헬퍼
+    function normalizeCjkChar(ch) {
+      if (!ch) return ch;
+      let norm = ch.normalize("NFKC");
+      if (canonicalCharMap.has(norm)) {
+        return canonicalCharMap.get(norm);
+      }
+      if (canonicalCharMap.has(ch)) {
+        return canonicalCharMap.get(ch);
+      }
+      return norm;
+    }
+
+    function initCjkNormalizationGroups() {
+      canonicalCharMap.clear();
+      for (const group of CJK_NORMALIZATION_GROUPS) {
+        if (!Array.isArray(group) || group.length === 0) continue;
+        const canonical = group[0].normalize("NFKC");
+        for (const item of group) {
+          const nfkc = item.normalize("NFKC");
+          canonicalCharMap.set(item, canonical);
+          canonicalCharMap.set(nfkc, canonical);
+        }
+        if (group.length > 1) {
+          registerVariantGroup(group);
+        }
+      }
+    }
+
+    function addCharEntry(ch, readings, isVariantLinked = false) {
+      const normCh = normalizeCjkChar(ch);
+      if (!normCh || !readings || readings.length === 0) return;
+      if (!charDict.has(normCh)) {
+        charDict.set(normCh, {
+          ownReadings: new Set(),
+          readings: new Set(),
+          variants: new Set(),
+          hasVariantLink: isVariantLinked
+        });
+      }
+      const entry = charDict.get(normCh);
+      for (const r of readings) {
+        const clean = r.trim();
+        if (clean) {
+          entry.ownReadings.add(clean);
+          entry.readings.add(clean);
+        }
+      }
+      if (isVariantLinked) entry.hasVariantLink = true;
+    }
+
+    // 원시 데이터 파싱
+    function buildDictionary() {
+      const lines = RAW_DATA.trim().split(/\r?\n/);
+      // 한자 추출용 정규식 (CJK 통합 한자, 확장 A~G, 호환 한자, 부수 등 포함)
+      const cjkRegex = /[\u2E80-\u2EFF\u2F00-\u2FDF\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF\u{20000}-\u{2CEAF}]/gu;
+
+      for (const line of lines) {
+        const trimmed = line.trim();
+        if (!trimmed) continue;
+
+        // 탭으로 분리 (보통 [표제어, (선택적 한글음), 평화자음가])
+        const parts = trimmed.split(/\t+/).map(s => s.trim()).filter(Boolean);
+        if (parts.length < 2) continue;
+
+        const headword = parts[0];
+        const romanPart = parts[parts.length - 1];
+        const readings = romanPart
+          .split(/[,，、/]+/)
+          .map(r => r.trim())
+          .filter(r => /^[a-zA-Zāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜṳ̆ṳ̄ṳ́ṳ̀ê̤ṳ̤̆]+/.test(r) || r.length > 0);
+
+        if (readings.length === 0) continue;
+
+        // 표제어에서 모든 한자/이체자 추출 (IDS 조합문자 ⿰⿱⿲⿳⿴⿵⿶⿷⿸⿹⿺⿻ 는 제외)
+        const chars = headword.match(cjkRegex) || [];
+        if (chars.length === 0) continue;
+
+        const isGroup = chars.length > 1;
+        for (const ch of chars) {
+          addCharEntry(ch, readings, isGroup);
+        }
+        if (isGroup) {
+          registerVariantGroup(chars);
+        }
+      }
+
+      // 추가 보완 정체/간체/이체자 매핑 병합
+      // 추가 보완 정체/간체/이체자 매핑 병합 (정규화 대표자형 및 그룹 자동 반영)
+      for (const row of EXTRA_VARIANT_PAIRS) {
+        const rawCh = row[0];
+        const normCh = normalizeCjkChar(rawCh);
+        const rds = row.slice(1);
+        addCharEntry(rawCh, rds, true);
+        if (normCh !== rawCh) {
+          addCharEntry(normCh, rds, true);
+        }
+        const grp = variantGroups.get(normCh) || variantGroups.get(rawCh);
+        if (grp && grp.size > 1) {
+          for (const member of grp) {
+            addCharEntry(member, rds, true);
+          }
+        }
+      }
+
+      // 모든 이체자 그룹 간 독음 공유 및 상호 참조 연결
+      for (const [ch, group] of variantGroups.entries()) {
+        const entry = charDict.get(ch);
+        if (!entry) continue;
+        for (const peer of group) {
+          if (peer !== ch) {
+            entry.variants.add(peer);
+            entry.hasVariantLink = true;
+            const peerEntry = charDict.get(peer);
+            if (peerEntry) {
+              for (const r of peerEntry.readings) {
+                entry.readings.add(r);
+              }
+            }
+          }
+        }
+      }
+
+      // 사전 수록 글자 수 업데이트
+      const badge = document.getElementById("dictCountBadge");
+      if (badge) {
+        badge.textContent = `${charDict.size.toLocaleString()}자 (이체자 군 ${variantGroups.size.toLocaleString()}자)`;
+      }
+    }
+
+    initCjkNormalizationGroups();
+    buildDictionary();
+    const COMBINING_DIAERESIS_BELOW = '\u0324';
+    const COMBINING_BREVE = '\u0306';
+    const COMBINING_GRAVE = '\u0300';
+    const COMBINING_MACRON = '\u0304';
+    const COMBINING_ACUTE = '\u0301';
+    const COMBINING_CIRCUMFLEX = '\u0302';
+    const IPA_RISING_FALLING = '\u1DC8';
+
+    const TONE_MARKS_SET = new Set([
+      COMBINING_BREVE, COMBINING_GRAVE, COMBINING_MACRON,
+      COMBINING_ACUTE, COMBINING_CIRCUMFLEX, IPA_RISING_FALLING
+    ]);
+
+    const ALL_COMBINING_MARKS_REGEX = /[\u0300-\u036f\u1dc0-\u1dff]/g;
+    const IS_MARK = (ch) => /[\u0300-\u036f\u1dc0-\u1dff]/.test(ch);
+    const VOWEL_RE = /[aeiouyɑɛɔøœ]/i;
+
+    const INITIAL_CONSONANTS = [
+      { initial: 'ch', ipa: 'tsʰ' },
+      { initial: 'ng', ipa: 'ŋ' },
+      { initial: 'b', ipa: 'p' },
+      { initial: 'p', ipa: 'pʰ' },
+      { initial: 'm', ipa: 'm' },
+      { initial: 'd', ipa: 't' },
+      { initial: 't', ipa: 'tʰ' },
+      { initial: 'n', ipa: 'n' },
+      { initial: 'l', ipa: 'l' },
+      { initial: 'g', ipa: 'k' },
+      { initial: 'k', ipa: 'kʰ' },
+      { initial: 'h', ipa: 'h' },
+      { initial: 'c', ipa: 'ts' },
+      { initial: 's', ipa: 's' }
+    ];
+
+    // 운모별 МФА. 종성 유무로 МФА가 갈리는 운모(e, ai, o, au, oi, o̤i)는
+    // convertSinglePinghuaToken 에서 codaType 을 보고 직접 분기합니다.
+    const RAW_RHYME_PAIRS = [
+      ['a', '[a/(ɑ)]'],
+      ['(a)', 'ν'],
+      ['a̤', '[ɛ/(ɑ)]'],
+      ['(a̤)', 'ν'],
+      ['e̤', '[œ]'],
+      ['ae̤', '[aø]'],
+      ['o̤', '[(o)/ɔ]'],
+      ['(o̤)', 'ν'],
+      ['i', '[i]'],
+      ['e', '[ɛi]'],
+      ['u', '[u]'],
+      ['o', '[ɔu]'],
+      ['ṳ', '[y]'],
+      ['e̤ṳ', '[øy]'],
+      ['ia', '[ia/iɑ]'],
+      ['(ia)', 'ν'],
+      ['ie', '[ie/iɛ]'],
+      ['(ie)', 'ν'],
+      ['ua', '[ua/uɑ]'],
+      ['(ua)', 'ν'],
+      ['uo', '[uo/uɔ]'],
+      ['(uo)', 'ν'],
+      ['io', '[yo/yɔ]'],
+      ['(io)', 'ν'],
+      ['ai', '[ai/ɑi]'],
+      ['(ai)', 'ν'],
+      ['au', '[au/ɑu]'],
+      ['(au)', 'ν'],
+      ['eu', '[ɛu]'],
+      ['aiu', '[au]'],
+      ['o', '[ou]'],
+      ['au', '[ɔu]'],
+      ['oi', '[øy]'],
+      ['o̤i', '[ɔy]'],
+      ['iu', '[iu]'],
+      ['eu', '[ⁱɛu]'],
+      ['ieu', '[ieu]'],
+      ['ui', '[ui]'],
+      ['oi', '[ᵘoi]'],
+      ['uoi', '[uoi]'],
+      ['uai', '[uai]']
+    ];
+
+    // 키(МФА 운모) → 키릴. 같은 키가 여러 번 나오면 복수 후보이며, 먼저 나온 것이 기본값입니다.
+    const RAW_IPA_TO_CYRILLIC_PAIRS = [
+      ['ⁱɛu', 'иў'],
+      ['ᵘoi', 'уй'],
+      ['a', 'а'],
+      ['ɑ', 'а'],
+      ['ɑ', 'е'],
+      ['ai', 'ай'],
+      ['ai', 'ей'],
+      ['ɑi', 'ай'],
+      ['au', 'аў'],
+      ['au', 'еў'],
+      ['ɑu', 'аў'],
+      ['aø', 'ө'],
+      ['ɔ', 'о'],
+      ['ɔu', 'у'],
+      ['ɔu', 'оў'],
+      ['ɔy', 'өй'],
+      ['ɛ', 'е'],
+      ['ɛi', 'и'],
+      ['ɛi', 'ей'],
+      ['ɛu', 'еў'],
+      ['i', 'и'],
+      ['ia', 'йа'],
+      ['iɑ', 'йа'],
+      ['ie', 'йе'],
+      ['iɛ', 'йе'],
+      ['iu', 'иў'],
+      ['o', 'о'],
+      ['ø', 'ө'],
+      ['ou', 'оў'],
+      ['øy', 'ү'],
+      ['øy', 'өй'],
+      ['u', 'у'],
+      ['ua', 'ўа'],
+      ['uɑ', 'ўа'],
+      ['uai', 'ўай'],
+      ['uɔ', 'ўо'],
+      ['ui', 'уй'],
+      ['uo', 'ўо'],
+      ['y', 'ү'],
+      ['yɔ', 'йо'],
+      ['yo', 'йо'],
+      ['ieu', 'йеў'],
+      ['uoi', 'ўой']
+    ];
+
+    // 평화자 원문 운모 → 키릴 후보. 종성(ng/k/h) 유무로 갈리는 경우를 포함합니다.
+    // 키는 normalizeDiaeresisFirst 적용 후 소문자 기준입니다.
+    // e̤ṳ / e̤ṳ 는 표기 변이를 모두 등록해 정규화 키 불일치를 방지합니다.
+    const SOURCE_RHYME_CYRILLIC = {
+      // 종성 유무와 무관하게 동일
+      'a':        { coda: ['а'],        open: ['а'] },
+      'a̤':        { coda: ['е'],        open: ['е'] },
+      'aiu':      { coda: ['еў'],       open: ['еў'] },
+
+      // 종성 유무로 갈리는 경우
+      'e':        { coda: ['а'],        open: ['и'] },          // ɛi → а / и
+      'ai':       { coda: ['а'],        open: ['ай'] },         // ai → а / ай
+      'o':        { coda: ['о'],        open: ['у'] },          // ou → о / ɔu → у
+      'au':       { coda: ['о'],        open: ['аў'] },         // ɔu → о / au → аў
+      'oi':       { coda: ['ө'],        open: ['уй', 'өй'] },   // øy → ө / (u)oi·øy → уй/өй
+      'o̤i':      { coda: ['ө'],        open: ['өй'] },         // ɔy → ө / өй
+
+      // øy 충돌 해소: e̤ṳ(받침 없음) → ү (oi 와 구별)
+      'e̤ṳ':      { coda: ['ү'],        open: ['ү'] },
+      'e̤ṳ':      { coda: ['ү'],        open: ['ү'] }
+    };
+
+    // 종성 유무로 МФА가 갈리는 운모: 원문 운모 키 → { coda: [front, back], open: [front, back] }
+    const CODA_DEPENDENT_IPA = {
+      'e':  { coda: ['ɛi', 'ɛi'], open: ['ɛi', 'ɛi'] },
+      'ai': { coda: ['ai', 'ɑi'], open: ['ai', 'ɑi'] },
+      'o':  { coda: ['ou', 'ou'], open: ['ɔu', 'ɔu'] },
+      'au': { coda: ['ɔu', 'ɔu'], open: ['au', 'ɑu'] },
+      'oi': { coda: ['øy', 'øy'], open: ['øy', 'øy'] },
+      'o̤i':{ coda: ['ɔy', 'ɔy'], open: ['ɔy', 'ɔy'] }
+    };
+
+    function showToast(message) {
+      const toast = document.getElementById('toastMessage');
+      if (!toast) return;
+      toast.textContent = message;
+      toast.classList.remove('hidden');
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => toast.classList.add('hidden'), 2400);
+    }
+
+    function normalizeDiaeresisFirst(input) {
+      if (!input) return '';
+      const chars = [...input.normalize('NFD')];
+      const clusters = [];
+      for (const ch of chars) {
+        if (IS_MARK(ch) && clusters.length > 0) {
+          clusters[clusters.length - 1].marks.push(ch);
+        } else {
+          clusters.push({ base: ch, marks: [] });
+        }
+      }
+      return clusters.map((c) => {
+        if (c.marks.length === 0) return c.base;
+        const d = c.marks.filter((m) => m === COMBINING_DIAERESIS_BELOW);
+        const o = c.marks.filter((m) => m !== COMBINING_DIAERESIS_BELOW);
+        return c.base + d.join('') + o.join('');
+      }).join('').normalize('NFC');
+    }
+
+    function parseRhymeMapping(rawSpec) {
+      const cleaned = rawSpec.replace(/^옛날:\s*/i, '').trim();
+      if (!cleaned || cleaned === 'ν') return null;
+      const inner = cleaned.startsWith('[') && cleaned.endsWith(']') ? cleaned.slice(1, -1).trim() : cleaned;
+      if (!inner || inner === 'ν') return null;
+      const strip = (s) => s.replace(/[()]/g, '').trim();
+      if (inner.includes('/')) {
+        const idx = inner.indexOf('/');
+        const front = strip(inner.slice(0, idx));
+        const back = strip(inner.slice(idx + 1));
+        if (!front && !back) return null;
+        return { front: front || back, back: back || front };
+      }
+      const single = strip(inner);
+      if (!single) return null;
+      return { front: single, back: single };
+    }
+
+    function buildParsedRhymeTable() {
+      const entries = [];
+      for (const [rawRhyme, rawSpec] of RAW_RHYME_PAIRS) {
+        const key = rawRhyme.trim();
+        if (/^\(.+\)$/.test(key) || key === 'ν') continue;
+        const parsed = parseRhymeMapping(rawSpec);
+        if (!parsed) continue;
+        entries.push({
+          rhyme: normalizeDiaeresisFirst(key).toLowerCase(),
+          front: parsed.front,
+          back: parsed.back
+        });
+      }
+      entries.sort((a, b) => b.rhyme.length - a.rhyme.length);
+      return entries;
+    }
+    const PARSED_RHYME_TABLE = buildParsedRhymeTable();
+
+    function buildIpaToCyrillicMap() {
+      const map = new Map();
+      for (const [rawKey, rawCyr] of RAW_IPA_TO_CYRILLIC_PAIRS) {
+        const cyr = rawCyr.trim();
+        if (!cyr) continue;
+        const key = rawKey.replace(/^전통:\s*/i, '').replace(/[\[\]()]/g, '').trim().normalize('NFC');
+        if (!key) continue;
+        if (!map.has(key)) map.set(key, []);
+        const list = map.get(key);
+        if (!list.includes(cyr)) list.push(cyr);
+      }
+      return map;
+    }
+    const IPA_TO_CYRILLIC_MAP = buildIpaToCyrillicMap();
+    const RIME_KEYS_LONGEST_FIRST = [...IPA_TO_CYRILLIC_MAP.keys()].sort((a, b) => b.length - a.length);
+
+    function extractToneAndCoda(rawToken) {
+      const normalized = normalizeDiaeresisFirst(rawToken);
+      let codaType = null;
+      let withoutCoda = normalized;
+
+      if (/ng$/i.test(withoutCoda)) {
+        codaType = 'ng';
+        withoutCoda = withoutCoda.slice(0, -2);
+      } else if (/[hk]$/i.test(withoutCoda) && withoutCoda.length > 1) {
+        codaType = withoutCoda.slice(-1).toLowerCase();
+        withoutCoda = withoutCoda.slice(0, -1);
+      }
+
+      let toneMark = null;
+      const bodyChars = [];
+      for (const ch of withoutCoda.normalize('NFD')) {
+        if (TONE_MARKS_SET.has(ch)) {
+          if (!toneMark) toneMark = ch;
+        } else {
+          bodyChars.push(ch);
+        }
+      }
+      return { body: normalizeDiaeresisFirst(bodyChars.join('')), toneMark, codaType };
+    }
+
+    function convertToneStage(toneMark, codaType) {
+      const hasHk = codaType === 'h' || codaType === 'k';
+      if (hasHk) {
+        if (toneMark === COMBINING_ACUTE) return { convertedTone: COMBINING_MACRON, side: 'back', toneStep: '◌́+h/k → ◌̄+h/k' };
+        if (toneMark === COMBINING_BREVE) return { convertedTone: COMBINING_ACUTE, side: 'back', toneStep: '◌̆+h/k → ◌́+h/k' };
+        if (toneMark === COMBINING_GRAVE) return { convertedTone: COMBINING_CIRCUMFLEX, side: 'front', toneStep: '◌̀+h/k → ◌̂+h/k' };
+        if (toneMark === COMBINING_MACRON) return { convertedTone: COMBINING_MACRON, side: 'front', toneStep: '◌̄+h/k → ◌̄+h/k' };
+      }
+      if (toneMark === COMBINING_BREVE) return { convertedTone: COMBINING_ACUTE, side: 'front', toneStep: '◌̆ → ◌́' };
+      if (toneMark === COMBINING_GRAVE) return { convertedTone: COMBINING_CIRCUMFLEX, side: 'front', toneStep: '◌̀ → ◌̂' };
+      if (toneMark === COMBINING_MACRON) return { convertedTone: COMBINING_MACRON, side: 'front', toneStep: '◌̄ → ◌̄' };
+      if (toneMark === COMBINING_ACUTE) return { convertedTone: COMBINING_GRAVE, side: 'back', toneStep: '◌́ → ◌̀' };
+      if (toneMark === COMBINING_CIRCUMFLEX) return { convertedTone: IPA_RISING_FALLING, side: 'back', toneStep: '◌̂ → ◌᷈' };
+      return {
+        convertedTone: toneMark || '',
+        side: 'front',
+        toneStep: toneMark ? `${toneMark} → ${toneMark}` : '무성조'
+      };
+    }
+
+    function resolveToneAndSplit(toneMark, codaType) {
+      const st = convertToneStage(toneMark, codaType);
+      const isChecked = codaType === 'h' || codaType === 'k';
+      const codaIpa = codaType === 'ng' ? 'ŋ' : isChecked ? 'ʔ' : '';
+      const sideLabel = st.side === 'back' ? '뒤' : '앞';
+      return {
+        mappedTone: st.convertedTone,
+        side: st.side,
+        codaIpa,
+        toneStep: st.toneStep,
+        ruleLabel: `${st.toneStep} (${sideLabel})`
+      };
+    }
+
+    function attachToneToVowel(text, toneMark) {
+      if (!text || !toneMark) return text || '';
+      const chars = [...normalizeDiaeresisFirst(text).normalize('NFD')];
+      const vowelRegex = /[aeiouyæɛœøɔɑəɪʊʏ]/i;
+      let targetIdx = -1;
+      for (let i = 0; i < chars.length; i++) {
+        if (vowelRegex.test(chars[i])) {
+          targetIdx = i;
+          if (/[aɑæɛœøɔo]/i.test(chars[i])) break;
+        }
+      }
+      if (targetIdx === -1) return (chars.join('') + toneMark).normalize('NFC');
+      let pos = targetIdx + 1;
+      while (pos < chars.length && IS_MARK(chars[pos])) pos++;
+      chars.splice(pos, 0, toneMark);
+      return chars.join('').normalize('NFC');
+    }
+
+    function convertSinglePinghuaToken(token) {
+      const trimmed = token.trim();
+      if (/^\(.+\)$/.test(trimmed) || trimmed === 'ν') {
+        return { ipa: '', toneConvertedText: '', ignored: true, source: token, toneStep: '무시', rule: '괄호/ν 무시' };
+      }
+
+      const { body, toneMark, codaType } = extractToneAndCoda(token);
+      if (!body) {
+        return { ipa: token, toneConvertedText: token, ignored: false, source: token, toneStep: '원문 유지', rule: '원문 유지' };
+      }
+
+      const { mappedTone, side, codaIpa, toneStep, ruleLabel } = resolveToneAndSplit(toneMark, codaType);
+      const rawCoda = codaType === 'ng' ? 'ng' : codaType === 'h' ? 'h' : codaType === 'k' ? 'k' : '';
+      const toneConvertedText = `${attachToneToVowel(body, mappedTone)}${rawCoda}`.normalize('NFC');
+
+      const lowerBody = body.toLowerCase();
+      let initialIpa = '';
+      let remainder = body;
+      let lowerRemainder = lowerBody;
+
+      for (const initDef of INITIAL_CONSONANTS) {
+        if (lowerBody.startsWith(initDef.initial)) {
+          initialIpa = initDef.ipa;
+          remainder = body.slice(initDef.initial.length);
+          lowerRemainder = lowerBody.slice(initDef.initial.length);
+          break;
+        }
+      }
+
+      const hasCoda = codaType === 'ng' || codaType === 'h' || codaType === 'k';
+
+      // 원문 운모(성조·종성 제거)를 먼저 확정합니다.
+      let sourceRhyme = normalizeDiaeresisFirst(lowerRemainder).toLowerCase();
+      let matched = null;
+      for (const rDef of PARSED_RHYME_TABLE) {
+        if (lowerRemainder === rDef.rhyme || lowerRemainder.endsWith(rDef.rhyme)) {
+          matched = rDef;
+          sourceRhyme = rDef.rhyme;
+          break;
+        }
+      }
+
+      // 종성 유무로 МФА가 갈리는 운모는 여기서 직접 분기합니다.
+      // (PARSED_RHYME_TABLE 은 종성 정보를 모르므로 마지막 매칭 결과를 덮어씁니다.)
+      const dep = CODA_DEPENDENT_IPA[sourceRhyme];
+      if (dep) {
+        const pair = hasCoda ? dep.coda : dep.open;
+        matched = { rhyme: sourceRhyme, front: pair[0], back: pair[1] };
+      }
+
+      let rimeIpa;
+      if (matched) {
+        const base = side === 'back' ? matched.back : matched.front;
+        rimeIpa = attachToneToVowel(base, mappedTone);
+      } else {
+        rimeIpa = attachToneToVowel(remainder, mappedTone);
+      }
+
+      return {
+        ipa: `${initialIpa}${rimeIpa}${codaIpa}`.normalize('NFC'),
+        toneConvertedText,
+        codaType,
+        hasCoda,
+        sourceRhyme,
+        ignored: false,
+        source: token,
+        toneStep,
+        rule: ruleLabel
+      };
+    }
+
+    function convertPinghuaToIpa(rawInput) {
+      if (typeof rawInput !== 'string' || rawInput.length === 0) {
+        return { output: '', toneConvertedOutput: '', traces: [], rimeHints: [] };
+      }
+      const normalizedInput = normalizeDiaeresisFirst(rawInput);
+      const traces = [];
+      const parts = normalizedInput.split(/(\([^)\s]*\)|[^\p{L}\p{M}]+)/u);
+
+      const converted = parts.map((part) => {
+        if (!part) return { ipa: '', toneText: '' };
+        if (!/[\p{L}\p{M}]/u.test(part)) return { ipa: part, toneText: part };
+        const res = convertSinglePinghuaToken(part);
+        traces.push(res);
+        return { ipa: res.ipa, toneText: res.toneConvertedText };
+      });
+
+      // МФА에 실제로 등장한 순서대로 원문 운모 힌트를 수집
+      const rimeHints = traces
+        .filter((t) => !t.ignored && t.sourceRhyme)
+        .map((t) => ({ rhyme: t.sourceRhyme, hasCoda: !!t.hasCoda }));
+
+      return {
+        output: converted.map((p) => p.ipa).join(''),
+        toneConvertedOutput: converted.map((p) => p.toneText).join(''),
+        traces,
+        rimeHints
+      };
+    }
+
+    function stripToneMarksFromIpa(ipaStr) {
+      return (ipaStr || '').normalize('NFD').replace(ALL_COMBINING_MARKS_REGEX, '').normalize('NFC');
+    }
+
+    function extractIpaToneMarks(ipaStr) {
+      if (!ipaStr) return [];
+      return [...ipaStr.normalize('NFD')].filter((ch) => IS_MARK(ch));
+    }
+
+    // 키릴 음절의 모음 핵 뒤에 МФА 성조 기호를 붙입니다.
+    // 주의: 결합 부호를 지우지 않습니다. ў(у+U+0306), й(и+U+0306)의 breve가 사라지면 안 됩니다.
+    // 반모음(뒤에 breve가 붙은 у/и)은 핵 후보에서 제외합니다.
+    function attachIpaTonesToCyrillic(cyrText, toneMarks) {
+      if (!cyrText) return '';
+      if (!toneMarks || toneMarks.length === 0) return cyrText.normalize('NFC');
+
+      const tonesStr = toneMarks.join('');
+      const chars = [...cyrText.normalize('NFD')];
+      const cyrVowel = /[аеёиоуыэюяөү]/i;
+
+      let targetIdx = -1;
+      for (let i = 0; i < chars.length; i++) {
+        if (!cyrVowel.test(chars[i])) continue;
+        if (chars[i + 1] === COMBINING_BREVE) continue; // ў, й 같은 반모음
+        targetIdx = i;
+        break;
+      }
+      if (targetIdx === -1) {
+        for (let i = 0; i < chars.length; i++) {
+          if (cyrVowel.test(chars[i])) { targetIdx = i; break; }
+        }
+      }
+      if (targetIdx === -1) return (chars.join('') + tonesStr).normalize('NFC');
+
+      let pos = targetIdx + 1;
+      while (pos < chars.length && IS_MARK(chars[pos])) pos++;
+      chars.splice(pos, 0, tonesStr);
+      return chars.join('').normalize('NFC');
+    }
+
+    // 단일 정의: 성모/종성/잔여 글자를 키릴로 바꿉니다.
+    function fallbackCyrillicTransliterate(str) {
+      const multi = [
+        ['tsʰ', 'цх'], ['tʰ', 'тх'], ['pʰ', 'пх'], ['kʰ', 'кх'], ['ts', 'ц'], ['ŋ', 'нг']
+      ];
+      const single = {
+        'ʔ': 'г', p: 'п', m: 'м', t: 'т', n: 'н', l: 'л', k: 'к', h: 'х', s: 'с',
+        a: 'а', 'ɑ': 'а', e: 'е', 'ɛ': 'е', i: 'и', o: 'о', 'ɔ': 'о', u: 'у',
+        y: 'ү', 'ø': 'ө', 'œ': 'ө', w: 'ў', j: 'й', 'ʰ': 'х'
+      };
+      let result = '';
+      let i = 0;
+      while (i < str.length) {
+        const m = multi.find(([k]) => str.startsWith(k, i));
+        if (m) { result += m[1]; i += m[0].length; continue; }
+        result += single[str[i]] ?? str[i];
+        i += 1;
+      }
+      return result;
+    }
+
+    // 맵에 없는 운모는 앞에서부터 최장 일치로 분해합니다.
+    function segmentRime(rime) {
+      let out = [''];
+      let i = 0;
+      while (i < rime.length) {
+        const k = RIME_KEYS_LONGEST_FIRST.find((key) => rime.startsWith(key, i));
+        if (k) {
+          const opts = IPA_TO_CYRILLIC_MAP.get(k);
+          out = out.flatMap((o) => opts.map((c) => o + c));
+          i += k.length;
+        } else {
+          const ch = fallbackCyrillicTransliterate(rime[i]);
+          out = out.map((o) => o + ch);
+          i += 1;
+        }
+      }
+      return [...new Set(out)];
+    }
+
+    function getCyrillicCandidatesForRime(bareRime, rimeHint) {
+      if (!bareRime) return [''];
+      // 1) 원문 평화자 운모 힌트가 있으면 종성 유무에 따라 후보 선택
+      if (rimeHint && rimeHint.rhyme) {
+        const entry = SOURCE_RHYME_CYRILLIC[rimeHint.rhyme];
+        if (entry) {
+          const src = rimeHint.hasCoda ? entry.coda : entry.open;
+          if (src && src.length > 0) {
+            const ipaCands = IPA_TO_CYRILLIC_MAP.get(bareRime) || segmentRime(bareRime);
+            const inter = src.filter((c) => ipaCands.includes(c));
+            if (inter.length > 0) return inter;       // МФА와 원문 모두 일치
+            return [...new Set(src)];                 // 원문 기준 우선
+          }
+        }
+      }
+      // 2) 기존 МФА 기반 로직
+      const direct = IPA_TO_CYRILLIC_MAP.get(bareRime);
+      if (direct && direct.length > 0) return [...new Set(direct)];
+      return segmentRime(bareRime);
+    }
+
+    // 키릴 철자 고쳐 쓰기 (위에서 아래로 순서대로 적용)
+    const CYR_RESPELL = [
+      ['\u0435', '\u044D'],              // е → э
+      ['\u0439\u0430', '\u044F'],        // йа → я
+      ['\u0439\u044D', '\u0435'],        // йэ → е
+      ['\u0439\u043E', '\u0451'],        // йо → ё
+      ['\u0439\u0443', '\u044E'],        // йу → ю
+      ['\u0439\u04E9', '\u0451\u04E9'],  // йө → ёө
+      ['\u0439\u04AF', '\u044E\u04AF']   // йү → юү
+    ];
+    function respellCyrillic(str) {
+      let r = (str || '').normalize('NFC');
+      for (const [a, b] of CYR_RESPELL) r = r.split(a).join(b);
+      return r;
+    }
+
+    // 평화자 -h/-k 는 МФА 에서 모두 ʔ 이지만 키릴에서는 각각 -т / -к 로 구분합니다.
+    let currentCodaHints = [];
+    // 원문 운모 힌트 (МФА 음절과 1:1 정렬)
+    let currentRimeHints = [];
+
+    // 음절 초 장애음 표기 방안 (1이 기본값)
+    let onsetScheme = 1;
+    const ONSET_SCHEMES = {
+      1: { 'p': 'б', 'pʰ': 'п', 'ts': 'з', 'tsʰ': 'ц', 't': 'д', 'tʰ': 'т', 'k': 'г', 'kʰ': 'к' },
+      2: { 'p': 'п', 'pʰ': 'пх', 'ts': 'ц', 'tsʰ': 'цх', 't': 'т', 'tʰ': 'тх', 'k': 'к', 'kʰ': 'кх' }
+    };
+    const ONSET_KEYS = ['tsʰ', 'ts', 'tʰ', 'pʰ', 'kʰ', 't', 'p', 'k'];
+
+    function convertIpaSyllableToCyrillic(ipaSyllable, codaHint, rimeHint) {
+      const toneMarks = extractIpaToneMarks(ipaSyllable);
+      const cleanSyllable = stripToneMarksFromIpa(ipaSyllable);
+      if (!cleanSyllable) {
+        return { text: '', candidates: [], sourceIpa: ipaSyllable, toneMarks };
+      }
+
+      let rest = cleanSyllable;
+      let initialCyr = '';
+
+      const onsetKey = ONSET_KEYS.find((k) => rest.startsWith(k));
+      if (onsetKey) {
+        initialCyr = ONSET_SCHEMES[onsetScheme][onsetKey];
+        rest = rest.slice(onsetKey.length);
+      } else if (/^[mnlhŋs]/.test(rest)) {
+        initialCyr = fallbackCyrillicTransliterate(rest[0]);
+        rest = rest.slice(1);
+      }
+
+      let codaCyr = '';
+      if (rest.endsWith('ŋ')) { codaCyr = '\u043D'; rest = rest.slice(0, -1); }
+      else if (rest.endsWith('ʔ')) { codaCyr = codaHint === 'h' ? '\u0442' : '\u043A'; rest = rest.slice(0, -1); }
+
+      let rimeCands = getCyrillicCandidatesForRime(rest, rimeHint);
+      if (codaCyr) {
+        // 모음+u 운모 뒤에 ʔ/ŋ 종성이 오면 …ў 형 후보는 채택하지 않는다 (예: hɔ̄uʔ → хӯг, хо̄ўг 제외).
+        const kept = rimeCands.filter((c) => !c.normalize('NFC').endsWith('\u045E'));
+        if (kept.length > 0) rimeCands = kept;
+      }
+      const candidates = [...new Set(
+        rimeCands.map((rc) =>
+          attachIpaTonesToCyrillic(respellCyrillic(`${initialCyr}${rc}${codaCyr}`), toneMarks)
+        )
+      )];
+
+      return { text: candidates[0] || '', candidates, sourceIpa: ipaSyllable, toneMarks };
+    }
+
+    function splitIpaIntoSyllables(part) {
+      const result = [];
+      let buf = '';
+      for (const ch of [...part.normalize('NFD')]) {
+        if (IS_MARK(ch) || ch === 'ʰ') {
+          buf += ch;                                  // 결합 부호와 ʰ는 앞 글자에 붙임
+        } else if (ch === 'ʔ' || (ch === 'ŋ' && VOWEL_RE.test(buf))) {
+          buf += ch;                                  // 종성에서만 음절 종료 (성모 ŋ은 제외)
+          result.push(buf.normalize('NFC'));
+          buf = '';
+        } else {
+          buf += ch;                                  // 성모/모음은 계속 누적
+        }
+      }
+      if (buf) result.push(buf.normalize('NFC'));
+      return result;
+    }
+
+    function convertIpaToCyrillicTokens(ipaText, rimeHints = []) {
+      if (typeof ipaText !== 'string' || ipaText.length === 0) return [];
+
+      const parts = ipaText.split(/([^\p{L}\p{M}]+)/u);
+      const tokens = [];
+      let syllableIndex = 0;
+      let hintIdx = 0;
+      let rimeIdx = 0;
+
+      for (const part of parts) {
+        if (!part) continue;
+        if (!/[\p{L}\p{M}]/u.test(part)) {
+          tokens.push({ kind: 'whitespace', text: part });
+          continue;
+        }
+        for (const syl of splitIpaIntoSyllables(part)) {
+          const hint = syl.endsWith('ʔ') ? currentCodaHints[hintIdx++] : null;
+          const rimeHint = rimeHints[rimeIdx++] ?? null;
+          const r = convertIpaSyllableToCyrillic(syl, hint, rimeHint);
+          tokens.push({
+            kind: 'syllable',
+            key: `syl-${syllableIndex++}`,
+            sourceIpa: syl,
+            defaultText: r.text,
+            candidates: r.candidates,
+            hasMultiple: r.candidates.length > 1
+          });
+        }
+      }
+      return tokens;
+    }
+
+    // ========== 통합 상태 및 렌더링 ==========
+    const state = {
+      normalizeVariants: true,
+      convertPunctuation: true,
+      overrides: new Map(), // tokenIndex -> selectedReading (for Hanzi-derived)
+      activeTokenIndex: null
+    };
+
+    const PUNCT_MAP = {
+      "，": ",", "。": ".", "、": ",", "；": ";", "：": ":",
+      "？": "?", "！": "!", "（": "(", "）": ")",
+      "「": "“", "」": "”", "『": "‘", "』": "’",
+      "《": "«", "》": "»"
+    };
+
+    const mainInput = document.getElementById("mainInput");
+    const pinghuaOutput = document.getElementById("pinghuaOutput");
+    const charCountLabel = document.getElementById("charCountLabel");
+    const selectedCharInfo = document.getElementById("selectedCharInfo");
+    const pronPopover = document.getElementById("pronPopover");
+    const popoverChar = document.getElementById("popoverChar");
+    const popoverVariantTag = document.getElementById("popoverVariantTag");
+    const popoverOptions = document.getElementById("popoverOptions");
+    const ipaOutput = document.getElementById("ipaOutput");
+    const cyrillicInteractiveOutput = document.getElementById("cyrillicInteractiveOutput");
+    const tokenCount = document.getElementById("tokenCount");
+    const cyrStats = document.getElementById("cyrStats");
+    const onsetSelect = document.getElementById("onsetScheme");
+
+    // 소리(독음) 목록 정규화
+    function getDistinctReadings(rawReadings) {
+      const seen = new Set();
+      const distinct = [];
+      for (const r of rawReadings || []) {
+        const normSound = String(r || "").trim().normalize("NFC").toLowerCase();
+        if (!normSound || seen.has(normSound)) continue;
+        seen.add(normSound);
+        distinct.push(String(r).trim());
+      }
+      return distinct;
+    }
+
+    function getLookupData(ch) {
+      const normCh = normalizeCjkChar(ch);
+      const isNormalizedDiff = normCh !== ch;
+      const direct = charDict.get(normCh) || charDict.get(ch);
+      if (direct) {
+        const rawReadings = state.normalizeVariants
+          ? Array.from(direct.readings)
+          : Array.from(direct.ownReadings || direct.readings);
+        const readings = getDistinctReadings(rawReadings);
+        const variants = state.normalizeVariants ? Array.from(direct.variants) : [];
+        return {
+          found: readings.length > 0,
+          readings,
+          variants,
+          isVariantMapped: state.normalizeVariants && (isNormalizedDiff || (direct.hasVariantLink && direct.variants.size > 0))
+        };
+      }
+      if (state.normalizeVariants && (variantGroups.has(normCh) || variantGroups.has(ch))) {
+        const peers = Array.from(variantGroups.get(normCh) || variantGroups.get(ch));
+        const collected = [];
+        for (const p of peers) {
+          const pe = charDict.get(p);
+          if (pe) collected.push(...Array.from(pe.readings));
+        }
+        const readings = getDistinctReadings(collected);
+        if (readings.length > 0) {
+          return {
+            found: true,
+            readings,
+            variants: peers.filter(p => p !== normCh && p !== ch),
+            isVariantMapped: true
+          };
+        }
+      }
+      return { found: false, readings: [], variants: [], isVariantMapped: false };
+    }
+
+    // 혼합 토큰화: CJK → 한자 변환, 그 외(라틴·구두점 등) → 평화자 패스스루
+    function tokenizeMixed(text) {
+      const chars = Array.from(text);
+      const tokens = [];
+      let i = 0;
+      while (i < chars.length) {
+        const ch = chars[i];
+        if (ch === "\n") {
+          tokens.push({ type: "newline", char: ch, idx: i });
+          i++;
+          continue;
+        }
+        if (/\s/.test(ch)) {
+          tokens.push({ type: "space", char: ch, idx: i });
+          i++;
+          continue;
+        }
+        if (PUNCT_MAP[ch] || /[.,;:?!()“”‘’«»\-–—]/.test(ch)) {
+          tokens.push({
+            type: "punct",
+            char: ch,
+            display: state.convertPunctuation && PUNCT_MAP[ch] ? PUNCT_MAP[ch] : ch,
+            idx: i
+          });
+          i++;
+          continue;
+        }
+        // CJK 한자
+        if (/[\u4e00-\u9fff\u3400-\u4dbf\uf900-\ufaff]/.test(ch)) {
+          const info = getLookupData(ch);
+          if (info.found) {
+            const override = state.overrides.get(i);
+            const selected = override && info.readings.includes(override)
+              ? override
+              : info.readings[0];
+            tokens.push({
+              type: "hanzi",
+              char: ch,
+              readings: info.readings,
+              selected,
+              variants: info.variants,
+              isVariantMapped: info.isVariantMapped,
+              idx: i
+            });
+          } else {
+            tokens.push({ type: "unknown", char: ch, idx: i });
+          }
+          i++;
+          continue;
+        }
+        // 라틴/평화자 시퀀스 (결합 부호 포함)
+        let j = i;
+        let latinBuf = "";
+        while (j < chars.length) {
+          const c = chars[j];
+          if (/[\p{L}\p{M}]/u.test(c) || c === "'" || c === "ʼ") {
+            latinBuf += c;
+            j++;
+          } else break;
+        }
+        if (latinBuf) {
+          tokens.push({
+            type: "pinghua",
+            char: latinBuf,
+            selected: latinBuf,
+            readings: [latinBuf],
+            idx: i
+          });
+          i = j;
+          continue;
+        }
+        // 기타
+        tokens.push({ type: "unknown", char: ch, idx: i });
+        i++;
+      }
+      return tokens;
+    }
+
+    // 현재 선택된 평화자 문자열 생성 (IPA/키릴 입력용)
+    function buildPinghuaString(tokens) {
+      let result = "";
+      tokens.forEach((tok, i) => {
+        if (tok.type === "newline") result += "\n";
+        else if (tok.type === "space") result += " ";
+        else if (tok.type === "punct") {
+          result = result.trimEnd() + tok.display + " ";
+        } else if (tok.type === "hanzi" || tok.type === "pinghua") {
+          result += tok.selected;
+          const next = tokens[i + 1];
+          if (next && (next.type === "hanzi" || next.type === "pinghua")) {
+            result += "-";
+          } else if (next && next.type === "punct") {
+            // 구두점 앞 공백 정리
+          } else if (next && next.type === "space") {
+            // keep
+          }
+        } else {
+          result += tok.char;
+        }
+      });
+      return result.trim();
+    }
+
+    function renderPinghua(tokens) {
+      if (!tokens || tokens.length === 0 || (tokens.length === 1 && !tokens[0].char && tokens[0].type !== "newline")) {
+        pinghuaOutput.innerHTML = `<p class="text-sm text-[#8d7f76] italic">한자를 입력하면 평화자(로마자)가 여기에 표시됩니다. 평화자만 입력해도 그대로 반영됩니다.</p>`;
+        return;
+      }
+      const wrapper = document.createElement("div");
+      wrapper.className = "text-lg sm:text-xl font-medium text-[#1f1a18] leading-loose tracking-wide break-words phonetic-area";
+
+      tokens.forEach((tok, i) => {
+        if (tok.type === "newline") {
+          wrapper.appendChild(document.createElement("br"));
+          return;
+        }
+        if (tok.type === "space") {
+          wrapper.appendChild(document.createTextNode(" "));
+          return;
+        }
+        if (tok.type === "punct") {
+          const span = document.createElement("span");
+          span.className = "text-[#6d6058] mr-1.5";
+          span.textContent = tok.display;
+          wrapper.appendChild(span);
+          return;
+        }
+        if (tok.type === "hanzi") {
+          const hasMulti = tok.readings.length > 1;
+          const isChangedSound = hasMulti && tok.selected !== tok.readings[0];
+          if (hasMulti) {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.dataset.polyphone = "true";
+            if (isChangedSound) {
+              btn.className = "inline-flex items-center gap-0.5 px-1.5 py-0.5 mx-0.5 rounded-md bg-[#ea580c]/15 text-[#ea580c] font-semibold border-b-2 border-dotted border-[#ea580c] hover:bg-[#ea580c]/25 transition cursor-pointer";
+            } else {
+              btn.className = "inline-flex items-center gap-0.5 px-1.5 py-0.5 mx-0.5 rounded-md bg-[#2563eb]/15 text-[#2563eb] font-semibold border-b-2 border-dotted border-[#2563eb] hover:bg-[#2563eb]/25 transition cursor-pointer";
+            }
+            btn.title = `다음자 (${tok.char}): 클릭하거나 숫자키로 선택 [${tok.readings.join(", ")}]`;
+            btn.textContent = tok.selected;
+            btn.addEventListener("click", (e) => openPronPopover(e, tok));
+            wrapper.appendChild(btn);
+          } else {
+            const span = document.createElement("span");
+            span.className = tok.isVariantMapped ? "text-[#2b4c46]" : "text-[#1f1a18]";
+            span.textContent = tok.selected;
+            wrapper.appendChild(span);
+          }
+          const next = tokens[i + 1];
+          if (next && next.type !== "punct" && next.type !== "newline" && next.type !== "space") {
+            wrapper.appendChild(document.createTextNode("-"));
+          }
+          return;
+        }
+        if (tok.type === "pinghua") {
+          const span = document.createElement("span");
+          span.className = "text-[#1f1a18]";
+          span.textContent = tok.selected;
+          wrapper.appendChild(span);
+          const next = tokens[i + 1];
+          if (next && (next.type === "hanzi" || next.type === "pinghua")) {
+            wrapper.appendChild(document.createTextNode("-"));
+          }
+          return;
+        }
+        const span = document.createElement("span");
+        span.className = "text-[#8c7f77] mx-0.5";
+        span.textContent = tok.char;
+        wrapper.appendChild(span);
+      });
+      pinghuaOutput.innerHTML = "";
+      pinghuaOutput.appendChild(wrapper);
+    }
+
+    // 평화자 팝오버
+    let activeAnchorEl = null;
+    let activePopoverToken = null;
+
+    function selectReadingForToken(tok, rIdx) {
+      if (!tok || !tok.readings || !tok.readings[rIdx]) return;
+      const rd = tok.readings[rIdx];
+      if (rIdx === 0) state.overrides.delete(tok.idx);
+      else state.overrides.set(tok.idx, rd);
+      selectedCharInfo.textContent = "";
+      closePronPopover();
+      fullUpdate();
+    }
+
+    function positionPronPopover() {
+      if (pronPopover.classList.contains("hidden") || !activeAnchorEl) return;
+      const rect = activeAnchorEl.getBoundingClientRect();
+      const popRect = pronPopover.getBoundingClientRect();
+      let left = rect.left;
+      let top = rect.bottom + 6;
+      if (left + popRect.width > window.innerWidth - 12) left = window.innerWidth - popRect.width - 12;
+      if (rect.bottom + popRect.height + 12 > window.innerHeight) top = rect.top - popRect.height - 6;
+      pronPopover.style.left = `${Math.max(12, left)}px`;
+      pronPopover.style.top = `${Math.max(12, top)}px`;
+    }
+
+    function openPronPopover(event, tok) {
+      if (!tok.readings || tok.readings.length <= 1) return;
+      event.stopPropagation();
+      if (state.activeTokenIndex === tok.idx && !pronPopover.classList.contains("hidden")) {
+        closePronPopover();
+        return;
+      }
+      state.activeTokenIndex = tok.idx;
+      activeAnchorEl = event.currentTarget;
+      activePopoverToken = tok;
+      popoverChar.textContent = tok.char;
+      if (tok.variants && tok.variants.length > 0) {
+        popoverVariantTag.classList.remove("hidden");
+        popoverVariantTag.textContent = `이체자: ${tok.variants.slice(0, 4).join("·")}`;
+      } else {
+        popoverVariantTag.classList.add("hidden");
+      }
+      popoverOptions.innerHTML = "";
+      tok.readings.forEach((rd, rIdx) => {
+        const isSelected = rd === tok.selected;
+        const isChangedOption = rIdx > 0;
+        const keyHint = rIdx < 9 ? `${rIdx + 1}` : "";
+        const optBtn = document.createElement("button");
+        optBtn.type = "button";
+        let btnStyle = "";
+        if (isSelected && isChangedOption) btnStyle = "bg-[#ea580c] text-white";
+        else if (isSelected) btnStyle = "bg-[#2563eb] text-white";
+        else if (isChangedOption) btnStyle = "hover:bg-[#ea580c]/15 text-[#ea580c]";
+        else btnStyle = "hover:bg-[#2563eb]/15 text-[#2563eb]";
+        optBtn.className = `w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-sm font-medium transition ${btnStyle}`;
+        optBtn.innerHTML = `
+          <span class="flex items-center gap-2">
+            ${keyHint ? `<kbd class="inline-flex items-center justify-center w-4 h-4 text-[10px] rounded border ${isSelected ? "border-white/50 bg-white/15 text-white" : "border-current/35 bg-black/5"}">${keyHint}</kbd>` : ""}
+            <span>${rd}</span>
+          </span>
+          <span class="text-[10px] ${isSelected ? "opacity-95" : "opacity-85"}">${rIdx === 0 ? "다음자(대표)" : `바뀐 소리 ${rIdx}`}</span>
+        `;
+        optBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          selectReadingForToken(tok, rIdx);
+        });
+        popoverOptions.appendChild(optBtn);
+      });
+      pronPopover.classList.remove("hidden");
+      positionPronPopover();
+    }
+
+    function closePronPopover() {
+      pronPopover.classList.add("hidden");
+      state.activeTokenIndex = null;
+      activeAnchorEl = null;
+      activePopoverToken = null;
+    }
+
+    // 키릴 오버라이드 및 렌더 (second 파일 로직 재사용)
+    const userCyrillicOverrides = new Map();
+    let currentCyrillicTokens = [];
+    let activePopoverKey = null;
+    let hidePopoverTimer = null;
+    let currentPlainIpaText = "";
+
+    function getPlainIpaText() {
+      return currentPlainIpaText;
+    }
+
+    function getOverrideText(tok) {
+      const i = userCyrillicOverrides.get(tok.key);
+      return i === undefined ? null : (tok.candidates[i] ?? null);
+    }
+    function getChosenText(tok) {
+      const ov = getOverrideText(tok);
+      return ov !== null ? ov : tok.defaultText;
+    }
+    function getPlainCyrillicText() {
+      return currentCyrillicTokens
+        .map((tok) => (tok.kind === "whitespace" ? tok.text : getChosenText(tok)))
+        .join("");
+    }
+    function hideCyrPopover() {
+      clearTimeout(hidePopoverTimer);
+      activePopoverKey = null;
+      document.getElementById("cyrillicPopover").classList.add("hidden");
+    }
+    function scheduleHideCyrPopover() {
+      clearTimeout(hidePopoverTimer);
+      hidePopoverTimer = setTimeout(hideCyrPopover, 180);
+    }
+    function setOverride(tok, cand) {
+      const i = tok.candidates.indexOf(cand);
+      if (cand === tok.defaultText || i < 0) userCyrillicOverrides.delete(tok.key);
+      else userCyrillicOverrides.set(tok.key, i);
+    }
+    // 키릴 후보 팝오버
+    function openPolyphoneCyrPopoverForToken(token, anchorEl) {
+      if (!token || !token.sourceTok || !anchorEl) return;
+      clearTimeout(hidePopoverTimer);
+      activePopoverKey = token.key;
+      const sourceTok = token.sourceTok;
+      const popover = document.getElementById("cyrillicPopover");
+      const popoverSourceLabel = document.getElementById("popoverSourceLabel");
+      const popoverCandidatesList = document.getElementById("popoverCandidatesList");
+      const currentVal = getChosenText(token);
+
+      popoverSourceLabel.innerHTML = `다음자 (<span class="chu-nom-hanzi text-sm font-bold">${sourceTok.char}</span>) · 키릴/음가 선택`;
+      popoverCandidatesList.innerHTML = "";
+
+      // 1) 한자 다음자 독음 선택 목록 (선택 시 평화자·МФА·키릴 모두 동기화)
+      sourceTok.readings.forEach((rd, rIdx) => {
+        const ipaInfo = convertPinghuaToIpa(rd);
+        const codaHints = ipaInfo.traces
+          .filter((t) => !t.ignored && (t.codaType === "h" || t.codaType === "k"))
+          .map((t) => t.codaType);
+        const rimeHints = [];
+        for (const t of ipaInfo.traces) {
+          if (t.ignored || !t.ipa) continue;
+          const cnt = splitIpaIntoSyllables(t.ipa).length;
+          for (let k = 0; k < cnt; k++) rimeHints.push({ rhyme: t.sourceRhyme || null, hasCoda: !!t.hasCoda });
+        }
+        const prevHints = currentCodaHints;
+        currentCodaHints = codaHints;
+        const previewCyr = convertIpaToCyrillicTokens(ipaInfo.output, rimeHints)
+          .map((ct) => (ct.kind === "whitespace" ? ct.text : ct.defaultText))
+          .join("");
+        currentCodaHints = prevHints;
+
+        const isSelected = rd === sourceTok.selected;
+        const isChanged = rIdx > 0;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = [
+          "w-full text-left px-2.5 py-1.5 rounded-xl text-sm font-medium flex items-center justify-between gap-2 transition cursor-pointer",
+          isSelected && isChanged ? "bg-[#ea580c] text-white font-bold"
+            : isSelected ? "bg-[#2563eb] text-white font-semibold"
+            : isChanged ? "hover:bg-[#ea580c]/15 text-[#ea580c]"
+            : "hover:bg-[#2563eb]/15 text-[#2563eb]"
+        ].join(" ");
+        btn.innerHTML = `
+          <span class="truncate">${rIdx + 1}. <strong>${previewCyr}</strong> <span class="text-xs opacity-85">(${rd} · ${ipaInfo.output})</span></span>
+          <span class="text-[10px] shrink-0 opacity-85">${rIdx === 0 ? "대표" : `음${rIdx}`}</span>
+        `;
+        btn.addEventListener("click", (ev) => {
+          ev.stopPropagation();
+          hideCyrPopover();
+          selectReadingForToken(sourceTok, rIdx);
+          showToast(`"${sourceTok.char}" → ${rd} / ${ipaInfo.output} / ${previewCyr} 동기화됨`);
+        });
+        popoverCandidatesList.appendChild(btn);
+      });
+
+      // 2) 현재 음가의 복수 키릴 철자 후보가 있으면 하단에 함께 표시
+      if (token.hasMultiple) {
+        const divider = document.createElement("div");
+        divider.className = "my-1 border-t border-[#243252]/15 pt-1 text-[10px] font-semibold text-[#5c5346] px-1";
+        divider.textContent = `키릴 철자 후보 (${token.sourceIpa})`;
+        popoverCandidatesList.appendChild(divider);
+
+        token.candidates.forEach((cand) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          const isSelected = cand === currentVal;
+          const isOverridden = getOverrideText(token) === cand;
+          btn.className = [
+            "w-full text-left px-2.5 py-1 rounded-lg text-xs font-medium flex items-center justify-between gap-2 transition cursor-pointer",
+            isOverridden ? "bg-red-50 text-[#dc2626] border border-red-300 font-bold"
+              : isSelected ? "bg-blue-50 text-[#1d4ed8] border border-blue-200 font-semibold"
+              : "hover:bg-[#efe8d8] text-[#1e2942]"
+          ].join(" ");
+          btn.innerHTML = `<span>${cand}</span><span class="text-[10px] opacity-75">철자</span>`;
+          btn.addEventListener("click", (ev) => {
+            ev.stopPropagation();
+            setOverride(token, cand);
+            hideCyrPopover();
+            renderCyrillicOutput(currentPlainIpaText, currentRimeHints, currentCyrMeta);
+            showToast(`"${cand}"(으)로 치환되었습니다.`);
+          });
+          popoverCandidatesList.appendChild(btn);
+        });
+      }
+
+      const rect = anchorEl.getBoundingClientRect();
+      popover.classList.remove("hidden");
+      const popRect = popover.getBoundingClientRect();
+      let left = rect.left;
+      if (left + popRect.width > window.innerWidth - 12) left = Math.max(12, window.innerWidth - popRect.width - 12);
+      let top = rect.bottom + 6;
+      if (top + popRect.height > window.innerHeight - 12) top = Math.max(12, rect.top - popRect.height - 6);
+      popover.style.left = `${left}px`;
+      popover.style.top = `${top}px`;
+    }
+
+    function openCyrPopoverForToken(token, anchorEl) {
+      if (token && token.isPolyphone) {
+        openPolyphoneCyrPopoverForToken(token, anchorEl);
+        return;
+      }
+      if (!token || !token.hasMultiple || !anchorEl) return;
+      clearTimeout(hidePopoverTimer);
+      activePopoverKey = token.key;
+      const popover = document.getElementById("cyrillicPopover");
+      const popoverSourceLabel = document.getElementById("popoverSourceLabel");
+      const popoverCandidatesList = document.getElementById("popoverCandidatesList");
+      const currentVal = getChosenText(token);
+      popoverSourceLabel.textContent = `МФА: ${token.sourceIpa} (${token.candidates.join(" / ")})`;
+      popoverCandidatesList.innerHTML = "";
+      token.candidates.forEach((cand, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        const isSelected = cand === currentVal;
+        const isOverridden = getOverrideText(token) === cand;
+        btn.className = [
+          "w-full text-left px-2.5 py-1.5 rounded-xl text-sm font-medium flex items-center justify-between gap-2 transition cursor-pointer",
+          isOverridden ? "bg-red-50 text-[#dc2626] border border-red-300 font-bold"
+            : isSelected ? "bg-blue-50 text-[#1d4ed8] border border-blue-300 font-semibold"
+            : "hover:bg-[#efe8d8] text-[#1e2942] border border-transparent"
+        ].join(" ");
+        const labelSpan = document.createElement("span");
+        labelSpan.textContent = `${idx + 1}. ${cand}`;
+        btn.appendChild(labelSpan);
+        const badgeSpan = document.createElement("span");
+        badgeSpan.className = "text-[11px] opacity-75";
+        badgeSpan.textContent = idx === 0 ? "기본" : "대안";
+        btn.appendChild(badgeSpan);
+        btn.addEventListener("click", (ev) => {
+          ev.stopPropagation();
+          setOverride(token, cand);
+          hideCyrPopover();
+          renderCyrillicOutput(currentPlainIpaText, currentRimeHints, currentCyrMeta);
+          showToast(`"${cand}"(으)로 치환되었습니다.`);
+        });
+        popoverCandidatesList.appendChild(btn);
+      });
+      const rect = anchorEl.getBoundingClientRect();
+      popover.classList.remove("hidden");
+      const popRect = popover.getBoundingClientRect();
+      let left = rect.left;
+      if (left + popRect.width > window.innerWidth - 12) left = Math.max(12, window.innerWidth - popRect.width - 12);
+      let top = rect.bottom + 6;
+      if (top + popRect.height > window.innerHeight - 12) top = Math.max(12, rect.top - popRect.height - 6);
+      popover.style.left = `${left}px`;
+      popover.style.top = `${top}px`;
+    }
+
+    let currentCyrMeta = [];
+
+    function renderCyrillicOutput(ipaText, rimeHints = [], sylMeta = []) {
+      currentCyrillicTokens = convertIpaToCyrillicTokens(ipaText, rimeHints);
+      let sylIdx = 0;
+      for (const tok of currentCyrillicTokens) {
+        if (tok.kind === "syllable") {
+          const meta = sylMeta[sylIdx++] || null;
+          tok.isPolyphone = !!(meta && meta.isPolyphone);
+          tok.isChangedSound = !!(meta && meta.isChangedSound);
+          tok.sourceTok = meta ? meta.sourceTok : null;
+        }
+      }
+
+      cyrillicInteractiveOutput.innerHTML = "";
+      let multiCount = 0;
+      let overriddenCount = 0;
+      for (const tok of currentCyrillicTokens) {
+        if (tok.kind === "whitespace") {
+          cyrillicInteractiveOutput.appendChild(document.createTextNode(tok.text));
+          continue;
+        }
+        if (tok.hasMultiple || tok.isPolyphone) multiCount++;
+        const chosenText = getChosenText(tok);
+        const ovText = getOverrideText(tok);
+        const isOverridden = ovText !== null && ovText !== tok.defaultText;
+        if (isOverridden) overriddenCount++;
+
+        if (!tok.isPolyphone && !tok.hasMultiple && !isOverridden) {
+          cyrillicInteractiveOutput.appendChild(document.createTextNode(chosenText));
+          continue;
+        }
+
+        const span = document.createElement("span");
+        span.textContent = chosenText;
+        span.tabIndex = 0;
+        span.setAttribute("role", "button");
+
+        if (tok.isPolyphone) {
+          span.setAttribute("aria-label", `다음자 (${tok.sourceTok.char}): ${chosenText}`);
+          span.title = `다음자 (${tok.sourceTok.char}): 클릭해 다른 소리 선택 [${tok.sourceTok.readings.join(", ")}]`;
+          span.className = isOverridden
+            ? "cyrillic-overridden"
+            : tok.isChangedSound
+              ? "poly-ipa-changed"
+              : "poly-ipa-default";
+          span.addEventListener("click", (ev) => {
+            ev.stopPropagation();
+            openPolyphoneCyrPopoverForToken(tok, span);
+          });
+          span.addEventListener("keydown", (ev) => {
+            if (ev.key === "Enter" || ev.key === " ") {
+              ev.preventDefault();
+              openPolyphoneCyrPopoverForToken(tok, span);
+            } else if (/^[1-9]$/.test(ev.key)) {
+              const numIdx = parseInt(ev.key, 10) - 1;
+              if (numIdx < tok.sourceTok.readings.length) {
+                ev.preventDefault();
+                hideCyrPopover();
+                selectReadingForToken(tok.sourceTok, numIdx);
+              }
+            }
+          });
+        } else {
+          span.setAttribute("aria-label", `${chosenText} (후보: ${tok.candidates.join(", ")})`);
+          span.className = isOverridden ? "cyrillic-overridden" : "cyrillic-multi";
+          if (tok.hasMultiple) {
+            span.addEventListener("mouseenter", () => openCyrPopoverForToken(tok, span));
+            span.addEventListener("mouseleave", scheduleHideCyrPopover);
+            span.addEventListener("click", (ev) => {
+              ev.stopPropagation();
+              if (activePopoverKey === tok.key && !document.getElementById("cyrillicPopover").classList.contains("hidden")) {
+                const idx = tok.candidates.indexOf(chosenText);
+                setOverride(tok, tok.candidates[(idx + 1) % tok.candidates.length]);
+                hideCyrPopover();
+                renderCyrillicOutput(currentPlainIpaText, currentRimeHints, currentCyrMeta);
+              } else {
+                openCyrPopoverForToken(tok, span);
+              }
+            });
+            span.addEventListener("keydown", (ev) => {
+              if (ev.key === "Enter" || ev.key === " ") {
+                ev.preventDefault();
+                openCyrPopoverForToken(tok, span);
+              } else if (/^[1-9]$/.test(ev.key)) {
+                const numIdx = parseInt(ev.key, 10) - 1;
+                if (numIdx < tok.candidates.length) {
+                  ev.preventDefault();
+                  setOverride(tok, tok.candidates[numIdx]);
+                  hideCyrPopover();
+                  renderCyrillicOutput(currentPlainIpaText, currentRimeHints, currentCyrMeta);
+                }
+              }
+            });
+          }
+        }
+        cyrillicInteractiveOutput.appendChild(span);
+      }
+      cyrStats.textContent = `복수 후보 ${multiCount}개 · 치환됨 ${overriddenCount}개`;
+    }
+
+    function openPolyphoneIpaPopover(event, tok) {
+      if (!tok || !tok.readings || tok.readings.length <= 1) return;
+      event.stopPropagation();
+      if (state.activeTokenIndex === tok.idx && !pronPopover.classList.contains("hidden")) {
+        closePronPopover();
+        return;
+      }
+      state.activeTokenIndex = tok.idx;
+      activeAnchorEl = event.currentTarget;
+      activePopoverToken = tok;
+      popoverChar.textContent = tok.char;
+      if (tok.variants && tok.variants.length > 0) {
+        popoverVariantTag.classList.remove("hidden");
+        popoverVariantTag.textContent = `이체자: ${tok.variants.slice(0, 4).join("·")}`;
+      } else {
+        popoverVariantTag.classList.add("hidden");
+      }
+      popoverOptions.innerHTML = "";
+      tok.readings.forEach((rd, rIdx) => {
+        const ipaPreview = convertPinghuaToIpa(rd).output;
+        const isSelected = rd === tok.selected;
+        const isChangedOption = rIdx > 0;
+        const keyHint = rIdx < 9 ? `${rIdx + 1}` : "";
+        const optBtn = document.createElement("button");
+        optBtn.type = "button";
+        let btnStyle = "";
+        if (isSelected && isChangedOption) btnStyle = "bg-[#ea580c] text-white";
+        else if (isSelected) btnStyle = "bg-[#2563eb] text-white";
+        else if (isChangedOption) btnStyle = "hover:bg-[#ea580c]/15 text-[#ea580c]";
+        else btnStyle = "hover:bg-[#2563eb]/15 text-[#2563eb]";
+        optBtn.className = `w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-sm font-medium transition ${btnStyle}`;
+        optBtn.innerHTML = `
+          <span class="flex items-center gap-2 truncate">
+            ${keyHint ? `<kbd class="inline-flex items-center justify-center w-4 h-4 text-[10px] rounded border shrink-0 ${isSelected ? "border-white/50 bg-white/15 text-white" : "border-current/35 bg-black/5"}">${keyHint}</kbd>` : ""}
+            <span class="truncate"><strong>${ipaPreview}</strong> <span class="text-xs opacity-85">(${rd})</span></span>
+          </span>
+          <span class="text-[10px] shrink-0 ${isSelected ? "opacity-95" : "opacity-85"}">${rIdx === 0 ? "대표" : `소리 ${rIdx}`}</span>
+        `;
+        optBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          selectReadingForToken(tok, rIdx);
+          showToast(`"${tok.char}" → ${ipaPreview} (${rd}) 전 출력란 동기화됨`);
+        });
+        popoverOptions.appendChild(optBtn);
+      });
+      pronPopover.classList.remove("hidden");
+      positionPronPopover();
+    }
+
+    function renderIpaOutput(tokens) {
+      ipaOutput.innerHTML = "";
+      const allTraces = [];
+      const codaHints = [];
+      const alignedRimeHints = [];
+      const alignedCyrMeta = [];
+      let plainParts = [];
+
+      tokens.forEach((tok, i) => {
+        if (tok.type === "newline") {
+          ipaOutput.appendChild(document.createElement("br"));
+          plainParts.push("\n");
+          return;
+        }
+        if (tok.type === "space") {
+          ipaOutput.appendChild(document.createTextNode(" "));
+          plainParts.push(" ");
+          return;
+        }
+        if (tok.type === "punct") {
+          const disp = tok.display;
+          const prev = plainParts.join("");
+          const trimmedPrev = prev.replace(/[ \t]+$/, "");
+          plainParts = [trimmedPrev + disp + " "];
+          const span = document.createElement("span");
+          span.className = "text-[#3d5c52]";
+          span.textContent = disp + " ";
+          ipaOutput.appendChild(span);
+          return;
+        }
+        if (tok.type === "hanzi" || tok.type === "pinghua") {
+          const conv = convertPinghuaToIpa(tok.selected);
+          const ipaStr = conv.output;
+          plainParts.push(ipaStr);
+
+          for (const tr of conv.traces) {
+            allTraces.push(tr);
+            if (!tr.ignored && (tr.codaType === "h" || tr.codaType === "k")) {
+              codaHints.push(tr.codaType);
+            }
+            if (!tr.ignored && tr.ipa) {
+              const sylCount = splitIpaIntoSyllables(tr.ipa).length;
+              const isPoly = tok.type === "hanzi" && tok.readings.length > 1;
+              const isChanged = isPoly && tok.selected !== tok.readings[0];
+              for (let s = 0; s < sylCount; s++) {
+                alignedRimeHints.push({ rhyme: tr.sourceRhyme || null, hasCoda: !!tr.hasCoda });
+                alignedCyrMeta.push({
+                  isPolyphone: isPoly,
+                  isChangedSound: isChanged,
+                  sourceTok: isPoly ? tok : null
+                });
+              }
+            }
+          }
+
+          const hasMulti = tok.type === "hanzi" && tok.readings.length > 1;
+          const isChangedSound = hasMulti && tok.selected !== tok.readings[0];
+          if (hasMulti) {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = isChangedSound ? "poly-ipa-changed mx-0.5" : "poly-ipa-default mx-0.5";
+            btn.title = `다음자 (${tok.char}): 클릭해 다른 소리 선택 [${tok.readings.join(", ")}]`;
+            btn.textContent = ipaStr;
+            btn.addEventListener("click", (e) => openPolyphoneIpaPopover(e, tok));
+            ipaOutput.appendChild(btn);
+          } else {
+            ipaOutput.appendChild(document.createTextNode(ipaStr));
+          }
+
+          const next = tokens[i + 1];
+          if (next && (next.type === "hanzi" || next.type === "pinghua")) {
+            ipaOutput.appendChild(document.createTextNode("-"));
+            plainParts.push("-");
+          }
+          return;
+        }
+
+        ipaOutput.appendChild(document.createTextNode(tok.char));
+        plainParts.push(tok.char);
+      });
+
+      const finalPlainIpa = plainParts.join("").trim();
+      currentPlainIpaText = finalPlainIpa;
+      return {
+        output: finalPlainIpa,
+        traces: allTraces,
+        codaHints,
+        alignedRimeHints,
+        alignedCyrMeta
+      };
+    }
+
+    // 전체 업데이트 파이프라인
+    function fullUpdate() {
+      try {
+        const text = mainInput.value;
+        const charLen = Array.from(text).length;
+        charCountLabel.textContent = `${charLen}자`;
+
+        // 1) 혼합 토큰화 → 평화자 렌더
+        const tokens = tokenizeMixed(text);
+        renderPinghua(tokens);
+
+        // 2) 평화자 문자열 생성 → IPA (다음자 인터랙티브 렌더)
+        const pinghuaStr = buildPinghuaString(tokens);
+        if (!pinghuaStr) {
+          ipaOutput.innerHTML = "";
+          currentPlainIpaText = "";
+          cyrillicInteractiveOutput.innerHTML = "";
+          tokenCount.textContent = "0 tokens";
+          cyrStats.textContent = "0 후보";
+          return;
+        }
+
+        const { output, traces, codaHints, alignedRimeHints, alignedCyrMeta } = renderIpaOutput(tokens);
+        currentCodaHints = codaHints;
+        currentRimeHints = alignedRimeHints;
+        currentCyrMeta = alignedCyrMeta;
+
+        renderCyrillicOutput(output, currentRimeHints, currentCyrMeta);
+        tokenCount.textContent = `${traces.length} tokens`;
+      } catch (err) {
+        const msg = err && err.message ? err.message : String(err);
+        ipaOutput.textContent = `[오류] ${msg}`;
+        cyrillicInteractiveOutput.textContent = `[오류] ${msg}`;
+        showToast(`변환 처리 중 오류: ${msg}`);
+      }
+    }
+
+    function showToast(msg) {
+      const toastBox = document.getElementById("toastBox");
+      const toastMsg = document.getElementById("toastMsg");
+      toastMsg.textContent = msg;
+      toastBox.classList.remove("opacity-0", "translate-y-2");
+      toastBox.classList.add("opacity-100", "translate-y-0");
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        toastBox.classList.remove("opacity-100", "translate-y-0");
+        toastBox.classList.add("opacity-0", "translate-y-2");
+      }, 2200);
+    }
+
+    function copyTextWithFallback(text, successMsg) {
+      if (!text) {
+        showToast("복사할 내용이 없습니다.");
+        return;
+      }
+      let copied = false;
+      try {
+        const helper = document.createElement("textarea");
+        helper.value = text;
+        helper.setAttribute("readonly", "");
+        helper.style.position = "fixed";
+        helper.style.top = "-9999px";
+        document.body.appendChild(helper);
+        helper.select();
+        helper.setSelectionRange(0, helper.value.length);
+        copied = document.execCommand("copy");
+        document.body.removeChild(helper);
+      } catch (_) { copied = false; }
+      if (copied) {
+        showToast(successMsg || "클립보드에 복사되었습니다.");
+      } else if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+        navigator.clipboard.writeText(text).then(
+          () => showToast(successMsg || "클립보드에 복사되었습니다."),
+          () => showToast("복사에 실패했습니다.")
+        );
+      } else {
+        showToast("복사에 실패했습니다. 직접 선택해 복사해 주세요.");
+      }
+    }
+
+    // 자전 검색
+    const dictSearchInput = document.getElementById("dictSearchInput");
+    const dictSearchResults = document.getElementById("dictSearchResults");
+
+    function renderDictSearch(query = "") {
+      const q = query.trim().toLowerCase();
+      const matches = [];
+      for (const [ch, entry] of charDict.entries()) {
+        const readings = getDistinctReadings(Array.from(entry.readings));
+        const variants = Array.from(entry.variants);
+        if (!q) {
+          if (variants.length > 0 && matches.length < 36) matches.push({ ch, readings, variants });
+        } else {
+          const hitChar = ch.includes(q) || variants.some(v => v.includes(q));
+          const hitReading = readings.some(r => r.toLowerCase().includes(q));
+          if (hitChar || hitReading) {
+            matches.push({ ch, readings, variants });
+            if (matches.length >= 60) break;
+          }
+        }
+      }
+      if (matches.length === 0) {
+        dictSearchResults.innerHTML = `<div class="col-span-full text-center py-6 text-xs text-[#8d7f76]">일치하는 자전 항목이 없습니다.</div>`;
+        return;
+      }
+      dictSearchResults.innerHTML = matches.map(item => `
+        <button type="button" class="dict-item-btn text-left p-2.5 rounded-xl bg-[#f8f3e8] hover:bg-[#efe5d1] border border-[#dfd2bc] transition flex flex-col justify-between" data-char="${item.ch}">
+          <div class="flex items-baseline justify-between gap-1">
+            <span class="chu-nom-hanzi text-xl font-bold text-[#231f1e]">${item.ch}</span>
+            ${item.variants.length > 0
+              ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-[#4a6b65]/15 text-[#4a6b65] truncate max-w-[78px]" title="이체자: ${item.variants.join(', ')}"><span class="chu-nom-hanzi">異: ${item.variants.slice(0, 2).join('')}</span></span>`
+              : ""}
+          </div>
+          <div class="text-xs font-semibold text-[#8b1e1e] mt-1 truncate" title="${item.readings.join(', ')}">
+            ${item.readings.join(", ")}
+          </div>
+        </button>
+      `).join("");
+      dictSearchResults.querySelectorAll(".dict-item-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const ch = btn.getAttribute("data-char");
+          mainInput.value += ch;
+          fullUpdate();
+          showToast(`'${ch}' 자가 입력창에 추가되었습니다.`);
+        });
+      });
+    }
+
+    // 이벤트 바인딩
+    mainInput.addEventListener("input", () => {
+      const len = Array.from(mainInput.value).length;
+      for (const k of state.overrides.keys()) {
+        if (k >= len) state.overrides.delete(k);
+      }
+      fullUpdate();
+    });
+
+    document.getElementById("variantNormalizeToggle").addEventListener("change", (e) => {
+      state.normalizeVariants = e.target.checked;
+      fullUpdate();
+    });
+    document.getElementById("punctConvertToggle").addEventListener("change", (e) => {
+      state.convertPunctuation = e.target.checked;
+      fullUpdate();
+    });
+    onsetSelect.addEventListener("change", () => {
+      onsetScheme = Number(onsetSelect.value) === 2 ? 2 : 1;
+      hideCyrPopover();
+      renderCyrillicOutput(currentPlainIpaText, currentRimeHints, currentCyrMeta);
+    });
+
+    document.querySelectorAll(".quick-chip").forEach(chip => {
+      chip.addEventListener("click", () => {
+        const txt = chip.getAttribute("data-text");
+        state.overrides.clear();
+        userCyrillicOverrides.clear();
+        selectedCharInfo.textContent = "";
+        closePronPopover();
+        hideCyrPopover();
+        mainInput.value = txt;
+        fullUpdate();
+      });
+    });
+
+    document.getElementById("sampleBtn").addEventListener("click", () => {
+      state.overrides.clear();
+      userCyrillicOverrides.clear();
+      selectedCharInfo.textContent = "";
+      closePronPopover();
+      hideCyrPopover();
+      mainInput.value = "閩東平話字，爲學禮義之邦。春風吹雨，萬物生輝。";
+      fullUpdate();
+    });
+
+    document.getElementById("resetOverridesBtn").addEventListener("click", () => {
+      state.overrides.clear();
+      closePronPopover();
+      selectedCharInfo.textContent = "";
+      fullUpdate();
+      showToast("선택한 다음자 음가를 대표음으로 되돌렸습니다.");
+    });
+
+    document.getElementById("quickClearBtn").addEventListener("click", () => {
+      state.overrides.clear();
+      userCyrillicOverrides.clear();
+      closePronPopover();
+      hideCyrPopover();
+      mainInput.value = "";
+      selectedCharInfo.textContent = "";
+      fullUpdate();
+      mainInput.focus();
+    });
+
+    document.getElementById("clearAllBtn").addEventListener("click", () => {
+      state.overrides.clear();
+      userCyrillicOverrides.clear();
+      closePronPopover();
+      hideCyrPopover();
+      mainInput.value = "";
+      selectedCharInfo.textContent = "";
+      fullUpdate();
+      mainInput.focus();
+    });
+
+    document.getElementById("copyPinghuaBtn").addEventListener("click", () => {
+      const tokens = tokenizeMixed(mainInput.value);
+      const str = buildPinghuaString(tokens);
+      copyTextWithFallback(str, `평화자 복사 완료: "${str.slice(0, 28)}${str.length > 28 ? "..." : ""}"`);
+    });
+    const copyIpaBtn = document.getElementById("copyIpaBtn");
+    if (copyIpaBtn) {
+      copyIpaBtn.addEventListener("click", () => {
+        copyTextWithFallback(getPlainIpaText(), "МФА 복사 완료");
+      });
+    }
+    document.getElementById("copyCyrBtn").addEventListener("click", () => {
+      copyTextWithFallback(getPlainCyrillicText(), "키릴 복사 완료");
+    });
+
+    dictSearchInput.addEventListener("input", (e) => renderDictSearch(e.target.value));
+
+    document.addEventListener("click", (e) => {
+      if (!pronPopover.contains(e.target)) closePronPopover();
+      if (!document.getElementById("cyrillicPopover").contains(e.target) &&
+          !e.target.closest(".cyrillic-multi, .cyrillic-overridden")) {
+        hideCyrPopover();
+      }
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        closePronPopover();
+        hideCyrPopover();
+        return;
+      }
+      if (!pronPopover.classList.contains("hidden") && /^[1-9]$/.test(e.key) && activePopoverToken) {
+        const idx = Number(e.key) - 1;
+        if (idx < activePopoverToken.readings.length) {
+          e.preventDefault();
+          selectReadingForToken(activePopoverToken, idx);
+        }
+      }
+    });
+    pinghuaOutput.addEventListener("scroll", positionPronPopover, { passive: true });
+    window.addEventListener("scroll", () => { positionPronPopover(); hideCyrPopover(); }, { passive: true });
+    window.addEventListener("resize", () => { positionPronPopover(); hideCyrPopover(); });
+    document.getElementById("closePopoverBtn").addEventListener("click", closePronPopover);
+    document.getElementById("popoverCloseBtn").addEventListener("click", hideCyrPopover);
+    document.getElementById("cyrillicPopover").addEventListener("mouseenter", () => clearTimeout(hidePopoverTimer));
+    document.getElementById("cyrillicPopover").addEventListener("mouseleave", scheduleHideCyrPopover);
+
+    // 초기화
+    window.addEventListener("DOMContentLoaded", () => {
+      mainInput.value = "閩東平話字，爲學禮義之邦。";
+      fullUpdate();
+      renderDictSearch();
+    });
+  </script>
+</body>
+</html>
